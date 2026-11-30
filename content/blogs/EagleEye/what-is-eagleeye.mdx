@@ -2,11 +2,12 @@
 seo:
   title: What is EagleEye?
   description: >-
-    The warning signs are already in your team's email and GitHub. EagleEye
-    finds them with AI and shows you the trends, inside your own Azure.
+    EagleEye uses AI to read your team's email and GitHub, and shows you how
+    often the things you care about happen, such as unhappy customers. It runs
+    in your own Azure.
 category: Getting Started
 title: What is EagleEye?
-date: '2026-11-26T00:00:00.000Z'
+date: '2026-11-30T00:00:00.000Z'
 author: Luke Mao
 authorImage: /people/Luke-Mao.jpg
 sswPeopleLink: 'https://www.ssw.com.au/people/luke-mao/'
@@ -14,53 +15,47 @@ bannerImage: /EagleEye/Blogs/what-is-eagleeye.png
 readLength: 3 minutes
 ---
 
-A customer emails your team about a late delivery. A week later they email again, and this time they're angry. Nobody escalates it. It's one email among thousands, in someone else's inbox. You find out when they cancel.
+EagleEye uses AI to read your team's email and GitHub every night, and pick out the things you want to know about, such as emails from unhappy customers.
 
-The warning was there, in writing. It usually is. But nobody can read every email the team gets, and search only finds what you already know to look for.
+## How it works
 
-## What is EagleEye?
+You tell EagleEye what to look for by writing a tag, which is a sentence in plain English. For example, the Angry customer tag in the demo says: "An external customer expressing frustration, a threat to escalate, or a demand after a missed response."
 
-EagleEye reads your team's email and GitHub every night, and uses AI to find the things you care about, like an angry customer, however they word it.
+Each night, EagleEye checks the new emails in the mailboxes you've chosen against your tags. Then you can:
 
-## Catch the angry customer in time
-
-Describe what you're looking for in plain English: "a customer who is frustrated, threatens to escalate, or chases a missed reply". From then on:
-
-* 🔔 Each new one can go to a Microsoft Teams channel the next morning, so someone picks it up
-* 📊 You see whether it's getting better or worse, week by week
+* See in the reports how many emails matched each week
+* Connect the tag to a workflow that runs for each match, in Power Automate, Zapier or your own systems
 
 ![The Emails Received report in the EagleEye demo, filtered to the Angry customer tag](/EagleEye/Blogs/what-is-eagleeye-email-received.png)
 
-Figure: In the demo, angry customer emails to the team spike in week 29
+Figure: The Emails Received report in the demo, showing angry customer emails by week, with a jump in week 29
 
-## Same idea, on GitHub
+## GitHub
 
-Decisions stall in issue comments too. EagleEye finds the issues waiting on someone to decide, and who that is.
+If your team uses GitHub, EagleEye reads issues and comments too. In the demo, the Needs decision tag finds issues that are waiting on a decision, and names the people who have to make it.
 
 ![GitHub issue mentions in the EagleEye demo, filtered to the Needs decision tag](/EagleEye/Blogs/what-is-eagleeye-github-mentions.png)
 
-Figure: AI found the decision and who it's waiting on: "Waiting on Nadia and Rajiv for the call on whether to spend a sprint on the proper fix or patch it for now."
+Figure: An issue waiting on Nadia and Rajiv to decide whether to spend a sprint on a proper fix or patch it for now
 
-## What else can it find?
+## Other examples
 
-Whatever you can describe in a sentence. For example:
+The demo also has tags for:
 
-* ⏳ A customer question nobody has answered yet
-* 💸 A customer disputing an invoice
-* 🚨 Emails and GitHub issues about a security incident
-* 🙌 A customer thanking someone on your team
+* Emails asking someone to do something, and who was asked
+* GitHub issues blocked by a vendor or another team
+* Emails and GitHub issues about a security incident
+* Work someone approved, and who approved it
 
-## Your email stays in your company
+## Your data stays in your Azure
 
-Email is sensitive. EagleEye runs in your company's own Microsoft Azure, not ours, and the AI service is yours too. The email text isn't kept, only the subject, people, date and tags. SSW can't see any of it.
+EagleEye installs into your company's own Microsoft Azure, and uses an AI model deployed in that same Azure. Your email doesn't leave your company, and SSW has no access to it.
 
 ## What you need
 
-* Microsoft 365 for email, GitHub for issues and pull requests, or both
-* An Azure subscription, where EagleEye installs from the Azure Marketplace
+* Company email on Microsoft 365 (Exchange Online), GitHub, or both
+* An Azure subscription. EagleEye installs from the Azure Marketplace
 
-## See it for yourself
+## Try it
 
-Click around the [demo](https://demo.ssweagleeye.com), with sample data from a made-up company. EagleEye is free during the public beta, until 1 July 2027.
-
-Ready to try it on your own data? The [docs](/docs) walk you through setup.
+The [demo](https://demo.ssweagleeye.com) uses sample data from a made-up company called Northwind Traders. EagleEye is free during the public beta, until 1 July 2027. To install it, follow the [docs](/docs).
