@@ -31,7 +31,7 @@
         },
         {
           "title": "MCP Integration",
-          "description": "Ask Claude, Codex or GitHub Copilot about your EagleEye data directly, read-only and turned on by an administrator."
+          "description": "Ask Claude or Codex about your EagleEye data directly, read-only and turned on by an administrator."
         }
       ],
       "_template": "Timeline"
