@@ -2,14 +2,14 @@
 seo:
   title: AI assistants (MCP) - SSW EagleEye
   description: >-
-    Ask Claude about your EagleEye email and GitHub reports through MCP.
-    Read-only. What you can ask and how to connect the Claude app or Claude
-    Code.
+    Ask Claude or Codex about your EagleEye email and GitHub reports through
+    MCP. Read-only. What you can ask and how to connect the Claude app, Claude
+    Code or Codex.
 title: AI assistants (MCP)
 date: '2026-11-26T00:00:00.000Z'
 ---
 
-EagleEye has an MCP (Model Context Protocol) server. Connect the Claude app or Claude Code, and ask about your EagleEye reports in plain language. You get the same numbers the Portal shows.
+EagleEye has an MCP (Model Context Protocol) server. Connect the Claude app, Claude Code or Codex, and ask about your EagleEye reports in plain language. You get the same numbers the Portal shows.
 
 * **Read-only** - MCP can only read your reports. It cannot change tags, settings, scans or emails
 * **Your own sign-in** - Each person signs in with their own Microsoft work account
@@ -31,7 +31,7 @@ Each question covers a date range. Email questions cover up to 92 days at a time
 
 ## Connect an app
 
-In the EagleEye Portal, open **Settings** → **AI assistants (MCP)**, and copy the **MCP server URL** and the **Sign-in client ID (for Claude)**. If the card says setup is not finished, or shows no URL, ask your EagleEye admin to finish [Set up MCP](/docs/set-up-mcp).
+In the EagleEye Portal, open **Settings** → **AI assistants (MCP)**, and copy the **MCP server URL** and the **Sign-in client ID (for Claude and Codex)**. If the card says setup is not finished, or shows no URL, ask your EagleEye admin to finish [Set up MCP](/docs/set-up-mcp).
 
 ### Claude app (Desktop and claude.ai)
 
@@ -46,7 +46,7 @@ You cannot edit a connector's sign-in settings after you add it. To change them,
 
 ### Claude Code
 
-Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID (for Claude)** in place of `<mcp-client-id>`. Run it in a terminal. `-s user` makes EagleEye available in every folder, not only the current one.
+Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID (for Claude and Codex)** in place of `<mcp-client-id>`. Run it in a terminal. `-s user` makes EagleEye available in every folder, not only the current one.
 
 ```bash
 claude mcp add --transport http eagleeye https://api.northwind.com/mcp --client-id <mcp-client-id> --callback-port 33418 -s user
@@ -57,17 +57,27 @@ Then:
 1. Start Claude Code, type `/mcp`, pick **eagleeye**, and pick **Authenticate**
 2. Sign in with your Microsoft work account
 
+### Codex
+
+Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID (for Claude and Codex)** in place of `<mcp-client-id>`. Run it in a terminal.
+
+```bash
+codex mcp add eagleeye --url https://api.northwind.com/mcp --oauth-client-id <mcp-client-id>
+```
+
+The command opens your browser. Sign in with your Microsoft work account. EagleEye is then available in Codex in every folder.
+
 ## Test it
 
 Ask one of the questions in [What you can ask](#what-you-can-ask). The assistant calls EagleEye and answers with numbers from your reports.
 
 ## Sign in again, change or remove an app
 
-| To do this | Claude app | Claude Code |
-| --- | --- | --- |
-| Sign in again | **Customize** → **Connectors** → **EagleEye** → **Disconnect**, then **Connect** | Run `claude mcp logout eagleeye`, then `claude mcp login eagleeye` |
-| Change the URL or client ID | Remove the connector, then add it again | Remove it, then run the new command |
-| Remove it | **Customize** → **Connectors** → **EagleEye**, and remove the connector | Run `claude mcp logout eagleeye`, then `claude mcp remove eagleeye -s user` |
+| To do this | Claude app | Claude Code | Codex |
+| --- | --- | --- | --- |
+| Sign in again | **Customize** → **Connectors** → **EagleEye** → **Disconnect**, then **Connect** | Run `claude mcp logout eagleeye`, then `claude mcp login eagleeye` | Run `codex mcp logout eagleeye`, then `codex mcp login eagleeye` |
+| Change the URL or client ID | Remove the connector, then add it again | Remove it, then run the new command | Run `codex mcp logout eagleeye`, then run the new command. A new URL needs a new redirect URI: ask your admin |
+| Remove it | **Customize** → **Connectors** → **EagleEye**, and remove the connector | Run `claude mcp logout eagleeye`, then `claude mcp remove eagleeye -s user` | Run `codex mcp logout eagleeye`, then `codex mcp remove eagleeye` |
 
 ## Troubleshooting
 
