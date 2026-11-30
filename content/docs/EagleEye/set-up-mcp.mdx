@@ -75,18 +75,26 @@ Claude Code, the Claude app and Codex sign in with an app registration of your o
    * `http://localhost/callback` - for Claude Code. Entra ignores the port on `localhost`, so this also covers the port in the Claude Code command
    * `https://claude.ai/api/mcp/auth_callback` - for the Claude app
    * `https://claude.com/api/mcp/auth_callback` - for the Claude app
-   * `http://127.0.0.1/callback/<callback-id>` - for Codex. Entra ignores the port on `127.0.0.1` too. If the box refuses it, open **Manifest**, add it under `publicClient.redirectUris`, and click **Save**
+   * `http://127.0.0.1/callback/<callback-id>` - for Codex. Entra ignores the port on `127.0.0.1` too. Get the callback ID as in [The Codex callback ID](#the-codex-callback-id). If the box refuses the URI, open **Manifest**, add it under `publicClient.redirectUris`, and click **Save**
 5. Under the **Settings** tab, turn on **Allow public client flows**, and click **Save**
 6. Open **API permissions** → **Add a permission** → **APIs my organization uses**, search for **SSW.EagleEye.Api**, select it, tick `access_as_user`, and click **Add permissions**
 7. Click **Grant admin consent**
 
-Codex adds a callback ID, made from your MCP server URL, to the end of its redirect URI. To get the whole URI, run the Codex command from [AI assistants (MCP)](/docs/mcp#codex) yourself: it prints the URI as `OAuth callback URL:` before it opens the browser. Or work out the ID from your MCP server URL:
+⚠️ Add the redirect URIs under **Mobile and desktop applications**, not **Web**. Under **Web**, sign-in fails with `AADSTS7000218`.
+
+If you set up MCP before EagleEye supported Codex, add only the Codex redirect URI in item 4.
+
+### The Codex callback ID
+
+Codex adds a callback ID, made from your MCP server URL, to the end of its redirect URI. Each MCP server URL has its own ID. To work it out, run this in a bash or zsh terminal (e.g., macOS, Linux, or WSL on Windows), with your MCP server URL:
 
 ```bash
 printf '%s' "https://api.northwind.com/mcp" | openssl dgst -sha256 -binary | head -c 9 | base64 | tr '+/' '-_' | tr -d '='
 ```
 
-⚠️ Add the redirect URIs under **Mobile and desktop applications**, not **Web**. Under **Web**, sign-in fails with `AADSTS7000218`.
+Codex cleans up the URL before it makes the ID: the host in lowercase, no `:443`, and a `/` after a bare host. Type the URL in that form, or the ID is wrong and sign-in fails with `AADSTS50011`.
+
+Or let Codex print the whole URI. Run `codex mcp add eagleeye --url <your MCP server URL> --oauth-client-id <the client ID from item 3>`. It prints the URI as `OAuth callback URL:`, then opens the browser. That first sign-in fails, because the URI is not on the app registration yet. Add the URI, then run `codex mcp login eagleeye` to sign in, or `codex mcp remove eagleeye` to remove the test server.
 
 ## Step 5 - Show the URL and client ID in Settings
 
@@ -116,7 +124,7 @@ Do this last. EagleEye has no admin role yet, so anyone who can open **Settings*
 | `AADSTS50105` | The user is not assigned to **SSW.EagleEye.Api** | Assign them, or a group they are in, as in [Step 1](#step-1-limit-the-api-to-eagleeye-users) |
 | `AADSTS9010010` | The MCP server URL is not on the API's `identifierUris` | Do [Step 3](#step-3-add-the-mcp-server-url-to-the-api) |
 | `AADSTS65001`, or a consent prompt | Admin consent was not granted | Grant admin consent in [Step 4](#step-4-register-a-client-for-claude-and-codex) |
-| `AADSTS50011` | The app's redirect URI is not on **SSW.EagleEye.Mcp** | Add the exact URI from the error, as in [Step 4](#step-4-register-a-client-for-claude-and-codex). For Codex, add the `OAuth callback URL` that the Codex command printed, with no port |
+| `AADSTS50011` | The app's redirect URI is not on **SSW.EagleEye.Mcp** | Add the exact URI from the error, as in [Step 4](#step-4-register-a-client-for-claude-and-codex). For Codex, add the `OAuth callback URL` that the Codex command printed, with no port. Then run `codex mcp login eagleeye` |
 | `AADSTS7000218` | A Claude or Codex redirect URI is under **Web** | Move it to **Mobile and desktop applications** |
 
 ## Stop access

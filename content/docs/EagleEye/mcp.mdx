@@ -31,7 +31,7 @@ Each question covers a date range. Email questions cover up to 92 days at a time
 
 ## Connect an app
 
-In the EagleEye Portal, open **Settings** → **AI assistants (MCP)**, and copy the **MCP server URL** and the **Sign-in client ID (for Claude and Codex)**. If the card says setup is not finished, or shows no URL, ask your EagleEye admin to finish [Set up MCP](/docs/set-up-mcp).
+In the EagleEye Portal, open **Settings** → **AI assistants (MCP)**, and copy the **MCP server URL** and the **Sign-in client ID**. If the card says setup is not finished, or shows no URL, ask your EagleEye admin to finish [Set up MCP](/docs/set-up-mcp).
 
 ### Claude app (Desktop and claude.ai)
 
@@ -46,7 +46,7 @@ You cannot edit a connector's sign-in settings after you add it. To change them,
 
 ### Claude Code
 
-Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID (for Claude and Codex)** in place of `<mcp-client-id>`. Run it in a terminal. `-s user` makes EagleEye available in every folder, not only the current one.
+Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID** in place of `<mcp-client-id>`. Run it in a terminal. `-s user` makes EagleEye available in every folder, not only the current one.
 
 ```bash
 claude mcp add --transport http eagleeye https://api.northwind.com/mcp --client-id <mcp-client-id> --callback-port 33418 -s user
@@ -59,13 +59,17 @@ Then:
 
 ### Codex
 
-Once setup is finished, the Settings card shows this command with your values filled in: your MCP server URL, and your **Sign-in client ID (for Claude and Codex)** in place of `<mcp-client-id>`. Run it in a terminal.
+We tested these steps with Codex CLI 0.172.0. If `codex mcp add` does not know `--oauth-client-id`, update Codex.
+
+Once setup is finished, the Settings card shows this command with your values filled in. If your card shows no Codex command, type your own values. Use your MCP server URL, and your **Sign-in client ID** for `<mcp-client-id>`. Run it in a terminal.
 
 ```bash
 codex mcp add eagleeye --url https://api.northwind.com/mcp --oauth-client-id <mcp-client-id>
 ```
 
-The command opens your browser. Sign in with your Microsoft work account. EagleEye is then available in Codex in every folder.
+The command opens your browser. Sign in with your Microsoft work account. If the browser does not open, run `codex mcp login eagleeye`. EagleEye is then available in Codex in every folder. If Codex is open, start a new session to use it.
+
+If sign-in fails with `AADSTS50011`, the Codex redirect URI is not on the app registration yet. Ask your admin to add it, as in [Set up MCP - Step 4](/docs/set-up-mcp#step-4-register-a-client-for-claude-and-codex). Then run `codex mcp login eagleeye`.
 
 ## Test it
 
@@ -73,11 +77,21 @@ Ask one of the questions in [What you can ask](#what-you-can-ask). The assistant
 
 ## Sign in again, change or remove an app
 
-| To do this | Claude app | Claude Code | Codex |
-| --- | --- | --- | --- |
-| Sign in again | **Customize** → **Connectors** → **EagleEye** → **Disconnect**, then **Connect** | Run `claude mcp logout eagleeye`, then `claude mcp login eagleeye` | Run `codex mcp logout eagleeye`, then `codex mcp login eagleeye` |
-| Change the URL or client ID | Remove the connector, then add it again | Remove it, then run the new command | Run `codex mcp logout eagleeye`, then run the new command. A new URL needs a new redirect URI: ask your admin |
-| Remove it | **Customize** → **Connectors** → **EagleEye**, and remove the connector | Run `claude mcp logout eagleeye`, then `claude mcp remove eagleeye -s user` | Run `codex mcp logout eagleeye`, then `codex mcp remove eagleeye` |
+| To do this | Claude app | Claude Code |
+| --- | --- | --- |
+| Sign in again | **Customize** → **Connectors** → **EagleEye** → **Disconnect**, then **Connect** | Run `claude mcp logout eagleeye`, then `claude mcp login eagleeye` |
+| Change the URL or client ID | Remove the connector, then add it again | Remove it, then run the new command |
+| Remove it | **Customize** → **Connectors** → **EagleEye**, and remove the connector | Run `claude mcp logout eagleeye`, then `claude mcp remove eagleeye -s user` |
+
+For Codex:
+
+| To do this | Codex |
+| --- | --- |
+| Sign in again | Run `codex mcp logout eagleeye`, then `codex mcp login eagleeye` |
+| Change the URL or client ID | For a new URL, ask your admin to add its redirect URI first. Then run `codex mcp logout eagleeye`, then run the new command |
+| Remove it | Run `codex mcp logout eagleeye`, then `codex mcp remove eagleeye` |
+
+A new URL also needs a new Application ID URI on the API, for every app. Your admin adds it, as in [Set up MCP - Step 3](/docs/set-up-mcp#step-3-add-the-mcp-server-url-to-the-api).
 
 ## Troubleshooting
 
@@ -85,6 +99,7 @@ Ask one of the questions in [What you can ask](#what-you-can-ask). The assistant
 | --- | --- | --- |
 | `404 MCP is turned off` | **Allow MCP access** is off | Ask your EagleEye admin to turn it on |
 | `AADSTS50105` | You are not assigned to EagleEye | Ask your admin to assign you |
+| `AADSTS50011` in Codex | The Codex redirect URI is not on the app registration | Ask your admin to add it, as in [Set up MCP - Step 4](/docs/set-up-mcp#step-4-register-a-client-for-claude-and-codex). Then run `codex mcp login eagleeye` |
 | "The window is N days..." | The date range is too long for that question | Ask for shorter periods |
 | Any other `AADSTS` error | Entra refused the sign-in: the setup is incomplete, or your organization's sign-in rules, e.g., MFA or Conditional Access, blocked it | Send your admin the error. See [Set up MCP - Troubleshooting](/docs/set-up-mcp#troubleshooting) |
 
