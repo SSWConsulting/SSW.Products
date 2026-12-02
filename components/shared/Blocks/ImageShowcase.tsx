@@ -1,10 +1,12 @@
 "use client";
+import { buttonVariants } from "@comps/ui/button";
 
 import { useState, useCallback } from "react";
 import Image from "next/image";
 import { Download } from "lucide-react";
 import { TinaMarkdown, type TinaMarkdownContent } from "tinacms/dist/rich-text";
 import { DocAndBlogMarkdownStyle } from "@tina/tinamarkdownStyles/DocAndBlogMarkdownStyle";
+import LinkableHeading from "../LinkableHeading";
 
 interface ImageShowcaseProps {
   title?: string | null;
@@ -50,9 +52,12 @@ const ImageShowcase = ({
       {hasHeader && (
         <div className="text-center mb-12">
           {title && (
-            <h2 className="text-[32px] font-semibold text-white mb-1">
+            <LinkableHeading
+              as="h2"
+              className="mb-1"
+            >
               {title}
-            </h2>
+            </LinkableHeading>
           )}
           {gridDescription && (
             <div className="text-[14px] text-white font-medium leading-relaxed max-w-3xl mx-auto">
@@ -82,9 +87,9 @@ const ImageShowcase = ({
               <div className={`absolute inset-0 bg-black/70 flex items-center justify-center transition-opacity duration-200 rounded-2xl ${isHovered ? 'opacity-90 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
                 <button
                   onClick={handleDownload}
-                  className="flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold border-2 border-white bg-transparent text-white hover:bg-white hover:text-black transition-all duration-200"
+                  className={buttonVariants({ variant: "outlinedWhite", size: "small" })}
                 >
-                  <Download className="w-5 h-5" />
+                  <Download className="w-4 h-4" />
                   Download
                 </button>
               </div>
@@ -93,7 +98,12 @@ const ImageShowcase = ({
         )}
 
         {showcaseTitle && (
-          <h2 className="text-white text-2xl font-bold mb-3">{showcaseTitle}</h2>
+          <LinkableHeading
+            as="h3"
+            className="mb-3"
+          >
+            {showcaseTitle}
+          </LinkableHeading>
         )}
 
         {showcaseDescription && (

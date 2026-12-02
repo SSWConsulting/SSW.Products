@@ -1,13 +1,13 @@
 import HomePageClient from "../../../components/shared/HomePageClient";
 import client from "../../../tina/__generated__/client";
+import { getAllConnectionEdges } from "@utils/tina";
 import { setPageMetadata } from "../../../utils/setPageMetaData";
-import { getLocale, getPageWithFallback, getRelativePath } from "../../../utils/i18n";
+import { getLocale, getPageWithFallback } from "../../../utils/i18n";
 import getPageData from "@utils/pages/getPageData";
 import NotFoundError from "@/errors/not-found";
 import ClientFallbackPage from "../../client-fallback-page";
 import { notFound } from "next/navigation";
 
-export const dynamic = 'force-static';
 interface FilePageProps {
   params: Promise<{ product: string; filename: string }>;
 }
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: FilePageProps) {
   const { product, filename } = await params;
   try {
   const locale = await getLocale();
-  const fileData = await getPageWithFallback({product, filename, locale, revalidate: 10, branch: "main"});
+  const fileData = await getPageWithFallback({product, filename, locale, revalidate: 3600, branch: "main"});
   const metadata = setPageMetadata(fileData.data?.pages?.seo, product);
   return metadata;
   }
@@ -31,13 +31,14 @@ export async function generateMetadata({ params }: FilePageProps) {
 }
 
 export async function generateStaticParams() {
-  const sitePosts = await client.queries.pagesConnection({});
-  return (
-    sitePosts.data.pagesConnection?.edges?.map((post) => ({
-      filename: post?.node?._sys.filename,
-      product: post?.node?._sys.breadcrumbs[0],
-    })) || []
+  const edges = await getAllConnectionEdges(
+    (vars) => client.queries.pagesConnection(vars),
+    "pagesConnection"
   );
+  return edges.map((post) => ({
+    filename: post?.node?._sys.filename,
+    product: post?.node?._sys.breadcrumbs[0],
+  }));
 }
 export default async function FilePage({ params }: FilePageProps) {  
   const { product, filename } = await params;
@@ -64,4 +65,5 @@ export default async function FilePage({ params }: FilePageProps) {
   }
 }
 
-export const revalidate = 60;
+// 1h ISR; content redeploys on TinaCMS publish anyway.
+export const revalidate = 3600;

@@ -6,15 +6,23 @@ import { FormattedDate } from "@/formattedDate";
 import { cn } from "@/lib/utils";
 import { OptionalProps } from "@/optionalProps";
 import { Blog } from "@/types/blog";
-import { AuthorInfo } from "@comps/AuthorInfo";
+import ArticleMetadata from "@comps/shared/ArticleMetadata";
+import Author from "@comps/shared/Author";
+import { useFormattedDate } from "@comps/hooks/useFormattedDate";
+import { formatDate } from "@utils/formatDate";
 import { BlogCard } from "@comps/BlogCard";
+import CategoryLabel from "@comps/shared/CategoryLabel";
+import Breadcrumbs from "@comps/shared/Breadcrumbs";
 import Container from "@comps/Container";
 import { TableOfContents } from "@comps/TableOfContents";
 import { DocAndBlogMarkdownStyle } from "@tina/tinamarkdownStyles/DocAndBlogMarkdownStyle";
 import { nodesToText, searchAstTree } from "@utils/astHelpers";
+import { isUncategorized } from "@utils/category";
+import MarkdownLink from "@tina/tinamarkdownStyles/Link";
+import { STANDALONE_LINK_CLASSES } from "@tina/tinamarkdownStyles/linkClasses";
 import Image from "next/image";
 import Link from "next/link";
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useMemo } from "react";
 import { tinaField, useTina } from "tinacms/dist/react";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
 import { Blogs } from "../../tina/__generated__/types";
@@ -48,48 +56,53 @@ export default function BlogPostClient({
     data: pageData,
   });
 
-  const [contentsOpen, setContentsOpen] = useState(false);
   const titles = useMemo(() => {
-    const titleNodes = searchAstTree(data.blogs.body, [
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "h5",
-      "h6",
-    ]);
+    const titleNodes = data.blogs.body
+      ? searchAstTree(data.blogs.body, ["h1", "h2", "h3", "h4", "h5", "h6"])
+      : [];
     const bodyTitles = nodesToText(titleNodes);
     return bodyTitles;
   }, [data.blogs.body]);
 
   const showPanel = titles.length > 0 || data.blogs.summaryCard;
 
+  // the server-formatted date, until the date is edited live in Tina
+  const { date } = useFormattedDate({
+    initialFormattedDate:
+      initialFormattedDate ?? (data.blogs.date ? formatDate(data.blogs.date) : ""),
+    dynamicDate: data.blogs.date ?? "",
+  });
+
   return (
     <div className="min-h-screen text-white pb-12 pt-20">
-      <Container className="w-full">
-        {" "}
-        <div
-          data-tina-field={tinaField(data.blogs, "category")}
-          className="text-sm uppercase w-fit tracking-wide mb-3 text-white/60"
-        >
-          {data.blogs.category}
+      {/* without a banner, keep a gap between the author row and the post */}
+      <Container className={cn("w-full", !data.blogs.bannerImage && "mb-12")}>
+        <div className="mb-6">
+          <Breadcrumbs kind="blog" />
         </div>
+        {!isUncategorized(data.blogs.category) && (
+          <div data-tina-field={tinaField(data.blogs, "category")} className="mb-3 w-fit">
+            <CategoryLabel>{data.blogs.category}</CategoryLabel>
+          </div>
+        )}
         <h1
           data-tina-field={tinaField(data.blogs, "title")}
           className="text-3xl w-fit mb-3 font-bold text-white md:text-4xl lg:text-5xl "
         >
           {data.blogs.title}
         </h1>
-        <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-          <AuthorInfo
-            data-tina-field={tinaField(data.blogs, "author")}
-            authorImage={data.blogs.authorImage}
+        {/* the same author row as the blog cards: avatar (or a placeholder),
+            name, then date and read time on one line */}
+        <div
+          data-tina-field={tinaField(data.blogs, "author")}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+        >
+          <Author
             author={data.blogs.author}
+            authorImage={data.blogs.authorImage}
             sswPeopleLink={data.blogs.sswPeopleLink}
-            initialFormattedDate={initialFormattedDate}
-            dynamicDate={data.blogs.date}
-            readingTime={data.blogs.readLength}
           />
+          <ArticleMetadata formattedDate={date} readLength={data.blogs.readLength} />
         </div>
       </Container>
       {data.blogs.bannerImage && (
@@ -134,12 +147,7 @@ export default function BlogPostClient({
       {titles.length > 0 && (
         <Container className="w-full relative block sm:hidden">
           <TableOfContents.Root>
-            <TableOfContents.Button
-              className="my-2"
-              onClick={() => {
-                setContentsOpen(!contentsOpen);
-              }}
-            />
+            <TableOfContents.Button className="my-2" />
             <TableOfContents.Popover className="my-2 mx-4">
               <Contents titles={titles} />
             </TableOfContents.Popover>
@@ -165,18 +173,18 @@ export default function BlogPostClient({
               {previousBlog && (
                 <Link
                   href={`/blog/${previousBlog.slug}`}
-                  className="flex items-center text-white/60 transition-colors hover:text-white"
+                  className={cn("flex items-center text-white", STANDALONE_LINK_CLASSES)}
                 >
                   <FaArrowLeft className="mr-2 h-4 w-4" />
-                  Previous Article
+                  Previous article
                 </Link>
               )}
               {nextBlog && (
                 <Link
                   href={nextBlog.slug ? `/blog/${nextBlog.slug}` : "#"}
-                  className="flex ml-auto items-center text-white/60 transition-colors hover:text-white"
+                  className={cn("flex ml-auto items-center text-white", STANDALONE_LINK_CLASSES)}
                 >
-                  Next Article
+                  Next article
                   <FaArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               )}
@@ -192,34 +200,61 @@ export default function BlogPostClient({
                 titles.length && "sm:h-[calc(100vh-11rem)]"
               )}
             >
+              {titles.length > 0 && (
+                <div
+                  className={cn(
+                    SIDE_PANEL,
+                    // the TOC is the navigation, so it keeps its height and
+                    // the Summary below takes what's left and scrolls
+                    "hidden sm:block shrink-0 overflow-y-auto",
+                    data.blogs.summaryCard && "max-h-[60%]"
+                  )}
+                >
+                  <h2 className={SIDE_PANEL_HEADING}>Table of Contents</h2>
+                  <Contents titles={titles} />
+                </div>
+              )}
               {data.blogs.summaryCard && (
-                <div className="rounded-lg bg-gray-darkest [scrollbar-width:thin] [scrollbar-color:var(--color-ssw-charcoal)_transparent]  p-6 overflow-y-auto">
-                  <h2 className="text-xl font-semibold mb-1.5">Summary</h2>
+                <div className={cn(SIDE_PANEL, "overflow-y-auto min-h-0")}>
+                  <h2 className={SIDE_PANEL_HEADING}>Summary</h2>
 
                   <div
                     data-tina-field={tinaField(data.blogs, "summary")}
-                    className="[&_p]:text-white/60  [&_li]:text-white/60 [&_p] space-y-1.5 [&_li]:text-sm [&_li]:list-disc [&_p]:text-sm text-base [&_a]:text-sm [&_a]:text-ssw-red [&_a]:hover:underline"
+                    className="[&_p]:text-white/60 [&_li]:text-white/60 space-y-1.5 [&_li]:text-sm [&_li]:list-disc [&_p]:text-sm text-base"
                   >
                     <TinaMarkdown
                       content={data.blogs.summary}
                       components={{
+                        // the shared body-text link: white, turns SSW red on hover (#840, #859)
+                        a: MarkdownLink,
                         li: (props: { children: ReactNode } | undefined) => (
                           <li className="list-outside ml-6 list-disc">
                             {props?.children}
                           </li>
                         ),
+                        // summary sub-points, not document headings (a div, so
+                        // the container's [&_p] grey/small text styles skip it)
+                        h1: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
+                        h2: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
+                        h3: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
+                        h4: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
+                        h5: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
+                        h6: (props: { children: ReactNode } | undefined) => (
+                          <div className="font-medium text-white">{props?.children}</div>
+                        ),
                       }}
                     />
                   </div>
-                </div>
-              )}
-
-              {titles.length > 0 && (
-                <div className="hidden sm:block  rounded-lg border shrink-0 border-white/20 [background-image:var(--gradient-black)] p-6">
-                  <h3 className="mb-1 font-medium text-white">
-                    Table of Contents
-                  </h3>
-                  <Contents titles={titles} />
                 </div>
               )}
             </div>
@@ -234,9 +269,9 @@ export default function BlogPostClient({
         <Container>
           {" "}
           <h2 className="text-2xl font-bold mb-8 text-white border-ssw-red pl-4 border-l-4">
-            Recent Articles
+            Latest
           </h2>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid md:grid-cols-2 gap-x-8 gap-y-12">
             {recentBlogs.map((article, index) => {
               return (
                 <BlogCard
@@ -247,8 +282,13 @@ export default function BlogPostClient({
                   body={article.body}
                   date={article.date}
                   bannerImage={article.bannerImage}
-                  category={""}
+                  category={article.category}
                   title={article.title}
+                  author={{
+                    author: article.author,
+                    authorImage: article.authorImage,
+                    sswPeopleLink: article.sswPeopleLink,
+                  }}
                 />
               );
             })}
@@ -259,13 +299,18 @@ export default function BlogPostClient({
   );
 }
 
+// Summary and Table of Contents share one box style (#840)
+const SIDE_PANEL =
+  "rounded-lg bg-gray-darkest p-6 [scrollbar-width:thin] [scrollbar-color:var(--color-ssw-charcoal)_transparent]";
+const SIDE_PANEL_HEADING = "text-lg font-semibold text-white mb-2";
+
 const Contents = ({ titles }: { titles: Title[] }) => {
   return (
     <nav>
       <ul className="text-sm">
         {titles.map((title, index) => (
           <li
-            className="text-white/60 group py-1 border-l w-fit pl-2 hover:border-white border-white/10"
+            className="text-white/60 group py-1 border-l w-fit pl-2 hover:border-ssw-red border-white/10 transition-colors"
             key={index}
             style={{}}
           >
@@ -294,7 +339,7 @@ const Contents = ({ titles }: { titles: Title[] }) => {
                 });
               }}
               href={`#${title.text}`}
-              className="inset-0 group-hover:text-ssw-red"
+              className="inset-0 transition-colors group-hover:text-white"
             >
               {title.text}
             </a>

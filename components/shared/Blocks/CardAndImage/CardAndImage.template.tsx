@@ -22,8 +22,18 @@ export const CardAndImageTemplate: Template = {
       label: "Border Color",
       type: "string",
       options: [
-        { value: "yakshaver", label: "Yakshaver" },
-        { value: "eagleeye", label: "Eagleeye" },
+        { value: "yakshaver", label: "YakShaver" },
+        { value: "eagleeye", label: "EagleEye" },
+      ],
+    },
+    {
+      name: "backgroundColor",
+      label: "Card Background Color",
+      description: "Background of non-selected cards.",
+      type: "string",
+      options: [
+        { value: "default", label: "Default" },
+        { value: "charcoal", label: "Charcoal" },
       ],
     },
     {

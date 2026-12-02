@@ -1,4 +1,5 @@
 import { WordRotate } from "@/components/magicui/word-rotate";
+import { buttonVariants } from "@comps/ui/button";
 
 import { TranscriptBoxProps } from "@/types/components/transcript";
 import Image from "next/image";
@@ -9,8 +10,10 @@ import { HeroYakShaverCard } from "../../../ui/MockYakShaverCards";
 
 import { AnimatedComponent } from "@/types/components/animated";
 import Link from "next/link";
+import MarkdownLink from "@tina/tinamarkdownStyles/Link";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
-import { useContextualLink } from "@utils/contextualLink";
+import { useContextualLink, useContextualLocale } from "@utils/contextualLink";
+import { DemoQrButton } from "./DemoQrButton";
 import {
   ParagraphAnimations,
   TypewriterParagraphAnimation,
@@ -90,16 +93,13 @@ const TranscriptBox = ({ data }: { data: TranscriptBoxProps }) => {
           </div>
         </div>
 
+        {/* labels inside the mock report card, not page headings */}
         <div className="flex  justify-center items-center gap-6 w-full pt-4 ">
           <div className="w-full">
-            <h2 className="text-white text-2xl pb-2 ">
-              {" "}
-              {data.leftHandSide?.issueReportSummaryTitle}{" "}
-            </h2>
-            <span className="font-light text-sm">
-              {" "}
+            <p className="h3 pb-2">{data.leftHandSide?.issueReportSummaryTitle}</p>
+            <p className="text-gray-300">
               {data.leftHandSide?.issueReportSummarySubtitle}
-            </span>
+            </p>
           </div>
         </div>
       </div>
@@ -119,14 +119,10 @@ const TranscriptBox = ({ data }: { data: TranscriptBoxProps }) => {
 
         <div className="flex  items-center gap-6 w-full pt-4 ">
           <div className="w-full">
-            <h2 className="text-white text-2xl pb-2 ">
-              {" "}
-              {data.rightHandSide?.issueReportSummaryTitle}{" "}
-            </h2>
-            <span className="font-light text-sm">
-              {" "}
+            <p className="h3 pb-2">{data.rightHandSide?.issueReportSummaryTitle}</p>
+            <p className="text-gray-300">
               {data.rightHandSide?.issueReportSummarySubtitle}
-            </span>
+            </p>
           </div>
         </div>
       </div>
@@ -143,18 +139,6 @@ export const curlyBracketFormatter = (byLine: string) => {
         key={index}
         className="bg-linear-to-br from-red-400 to-red-700 bg-clip-text text-transparent font-bold"
       >
-        {part.slice(1, -1)}
-      </span>
-    ) : (
-      part
-    )
-  );
-};
-
-export const SSWRedCurlyBracketFormatter = (byLine: string) => {
-  return byLine?.split(/({.*?})/).map((part, index) =>
-    part.startsWith("{") && part.endsWith("}") ? (
-      <span key={index} className="text-[#CC4141]">
         {part.slice(1, -1)}
       </span>
     ) : (
@@ -181,6 +165,7 @@ export const highlightCurlyBracketFormatter = (byLine: string) => {
 
 export default function Hero({ data }: { data: any }) {
   const contextualHref = useContextualLink();
+  const locale = useContextualLocale();
   
   return (
     <div className="relative max-w-7xl mx-auto">
@@ -192,21 +177,24 @@ export default function Hero({ data }: { data: any }) {
             className="z-10 flex flex-col items-center justify-center w-full"
             size="small"
           >
-            <div className="flex flex-col font-bold items-center justify-center text-2xl md:text-5xl  text-white">
-              <div className="pt-20 flex items-center justify-center gap-2">
-                <h1>{data?.titleBeforeRotate}</h1>
+            {/* one h1 for the whole headline; the before/after text and the
+                rotating word are spans within it */}
+            <h1 className="flex flex-col font-bold items-center justify-center text-2xl md:text-5xl text-white">
+              <span className="pt-20 flex items-center justify-center gap-2">
+                <span>{data?.titleBeforeRotate}</span>
                 <span className="text-[#CC4141] pl-1">
                   <WordRotate words={data?.rotatingWords} />
                 </span>
-              </div>
-              <div>
-                <h1>{data?.titleAfterRotate}</h1>
-              </div>
-            </div>
-            <h2 className="text-white flex flex-col gap-2 text-center text-base md:text-lg pt-6 lg:pt-12">
+              </span>
+              <span>{data?.titleAfterRotate}</span>
+            </h1>
+            {/* the byline is body copy, not a heading: it was an h2 for the
+                type scale, which put marketing prose in the heading outline */}
+            <div className="text-white flex flex-col gap-2 text-center text-base md:text-lg pt-6 lg:pt-12">
               <TinaMarkdown
                 content={data?.byLine}
                 components={{
+                  a: MarkdownLink,
                   bold: (props: { children: ReactNode } | undefined) => (
                     <span className="text-[#CC4141] font-bold">
                       {props?.children}
@@ -214,14 +202,13 @@ export default function Hero({ data }: { data: any }) {
                   ),
                 }}
               />
-              {/* {curlyBracketFormatter(data?.byLine)} */}
-            </h2>
+            </div>
 
             {/* Buttons */}
             <div className="flex items-center justify-center pt-12 gap-6">
               {data?.ctaLeft?.title && data?.ctaLeft?.link && (
                 <Link
-                  className="bg-white hover:bg-white/80 text-[#222222] px-5 py-2 font-bold rounded-lg transition-all ease-in-out duration-300 border border-white uppercase"
+                  className={buttonVariants({ variant: "solidWhite" })}
                   href={contextualHref(data.ctaLeft?.link)}
                 >
                   {data.ctaLeft?.title}
@@ -229,11 +216,18 @@ export default function Hero({ data }: { data: any }) {
               )}
               {data?.ctaRight?.title && data?.ctaRight?.link && (
                 <Link
-                  className="px-5 py-2 font-bold rounded-lg text-white border border-white bg-none flex items-center text-center justify-center gap-2 hover:bg-white/20 transition-all ease-in-out duration-300 uppercase"
+                  className={buttonVariants({ variant: "outlinedWhite" })}
                   href={contextualHref(data.ctaRight?.link)}
                 >
                   {data.ctaRight?.title} <FaChevronRight className="pb-0.5" />
                 </Link>
+              )}
+              {data?.demoQr?.enabled && data?.demoQr?.title && (
+                <DemoQrButton
+                  label={data.demoQr.title}
+                  caption={data.demoQr.caption ?? ""}
+                  locale={locale}
+                />
               )}
             </div>
             <span className="flex justify-center text-white text-center lg:text-sm text-xs pt-4">

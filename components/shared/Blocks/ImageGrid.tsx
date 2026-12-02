@@ -1,8 +1,10 @@
+import { buttonVariants } from "@comps/ui/button";
 import Image from "next/image";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
 import { DocAndBlogMarkdownStyle } from "@tina/tinamarkdownStyles/DocAndBlogMarkdownStyle";
+import LinkableHeading from "../LinkableHeading";
 
 interface ImageItem {
   id?: string;
@@ -23,6 +25,8 @@ interface ImageGridProps {
   itemsPerRow?: number;
   aspectRatio?: number;
   className?: string;
+  /** h3 when the grid sits inside a larger section, e.g. Fonts under Typography. */
+  headingLevel?: "h2" | "h3";
 }
 
 const GRID_COLS = {
@@ -41,8 +45,14 @@ const ImageGrid = ({
   itemsPerRow = 3,
   aspectRatio = 0.65,
   className = "",
+  headingLevel = "h2",
 }: ImageGridProps) => {
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+
+  // A freshly-added Tina block sends `images: null`, and a default param only
+  // fills in for `undefined` — so normalise to [] here to avoid reading
+  // `.length`/`.map` on null (which crashed the editor, #649).
+  const items = images ?? [];
 
   const downloadFile = async (url: string, fallbackUrl?: string) => {
     try {
@@ -59,7 +69,7 @@ const ImageGrid = ({
   };
 
   const handleInteraction = (index: number, action: 'enter' | 'leave' | 'click') => {
-    if (images[index]?.enableDownload === false) return;
+    if (items[index]?.enableDownload === false) return;
     
     setActiveImageIndex(
       action === 'enter' ? index :
@@ -68,14 +78,14 @@ const ImageGrid = ({
     );
   };
   
-  if (!images.length && !title && !gridDescription) return null;
+  if (!items.length && !title && !gridDescription) return null;
   
   const gridCols = GRID_COLS[itemsPerRow as keyof typeof GRID_COLS] || GRID_COLS[3];
 
   const DownloadButton = ({ onClick, label }: { onClick: () => void; label: string }) => (
     <button
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold border-2 border-white bg-transparent text-white hover:bg-white hover:text-black transition-all duration-200"
+      className={buttonVariants({ variant: "outlinedWhite", size: "small" })}
     >
       <Download className="w-4 h-4" />
       {label}
@@ -87,9 +97,12 @@ const ImageGrid = ({
       {(title || gridDescription) && (
         <div className="text-center mb-12">
           {title && (
-            <h2 className="text-[32px] font-semibold text-white mb-1">
+            <LinkableHeading
+              as={headingLevel}
+              className="mb-1"
+            >
               {title}
-            </h2>
+            </LinkableHeading>
           )}
           {gridDescription && (
             <div className="text-[14px] text-white font-medium leading-relaxed max-w-3xl mx-auto">
@@ -99,9 +112,9 @@ const ImageGrid = ({
         </div>
       )}
 
-      {images.length > 0 && (
+      {items.length > 0 && (
         <div className={`grid ${gridCols} gap-6`}>
-          {images.map((image, index) => {
+          {items.map((image, index) => {
             const displaySrc = image.svgSrc || image.pngSrc;
             if (!displaySrc) return null;
 
