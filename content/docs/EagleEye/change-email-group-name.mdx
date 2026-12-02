@@ -56,15 +56,13 @@ or something similar depending on your setup.
 1. Update the value to the new group name
 2. Save the changes as a new revision
 
+![](/EagleEye/Guides/Azure-GroupName-API-Container-Environment-Variable.png)Figure: Azure | API Container | Containers | Azure\_GroupName Environment Variable
+
 <OutlineBox
   content={<>
-    ⚠️ Note: If you find you can't update your Azure\_GroupName  environment variable, then it's likely your service principle isn't set.
-    
-    Go back to the properties tab and make sure the identity is the same as the other one inside your resource group. *See the first image for what that should be.*
+    ⚠️ **Note:** If you can't update the `Azure_GroupName` environment variable, the API container may be missing its service principal. In the API container, open **Settings** > **Identity** and check that it uses the same managed identity as the other EagleEye resources in your resource group (listed in the Step 1 screenshot).
   </>}
 />
-
-![](/EagleEye/Guides/Azure-GroupName-API-Container-Environment-Variable.png)Figure: Azure | API Container | Containers | Azure\_GroupName Environment Variable
 
 ### Step 5: Find Available Group Names (If Needed)
 
