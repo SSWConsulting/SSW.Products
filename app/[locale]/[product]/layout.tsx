@@ -124,7 +124,7 @@ export default async function RootLayout({
           <QueryProvider>
             {/* The clip wraps the nav too, so a block's glow can rise behind it */}
             <div className="overflow-clip grow">
-              <NavBarServer product={product} locale={locale} />
+              <NavBarServer product={product} locale={locale} hostname={hostname} />
               <main
                 id="main-content"
                 tabIndex={-1}

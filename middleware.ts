@@ -59,6 +59,7 @@ export function middleware(request: NextRequest) {
       query: request.nextUrl.searchParams.get("product"),
       cookie: request.cookies.get(PREVIEW_PRODUCT_COOKIE)?.value ?? null,
     },
+    // Fallback product when nothing else identifies one (preview hosts only).
     env: { defaultProduct: process.env.DEFAULT_PRODUCT || "YakShaver" },
   });
 
