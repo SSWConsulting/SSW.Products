@@ -39,14 +39,20 @@ export type FeatureItem = {
   hasBackground: boolean;
 };
 
-export const featureComponents: Components<Record<string, unknown>> = {
-  //@ts-expect-error investigate type err
-  p: (props: React.HTMLProps<HTMLParagraphElement>) => (
-    <p className="mb-4 text-white  leading-relaxed text-base" {...props} />
+// Tina passes only { children } to these, so they're typed that way rather than
+// as HTML props. span is a custom element, so its props are declared here.
+export const featureComponents: Components<{
+  span: { children?: React.ReactNode };
+}> = {
+  p: (props) => (
+    <p className="mb-4 text-white  leading-relaxed text-base">
+      {props?.children}
+    </p>
   ),
-  //@ts-expect-error investigate type err
-  span: (props: React.HTMLProps<HTMLSpanElement>) => (
-    <span className="mb-4 text-white  leading-relaxed text-base" {...props} />
+  span: (props) => (
+    <span className="mb-4 text-white  leading-relaxed text-base">
+      {props.children}
+    </span>
   ),
   a: (props) => Link(props),
 };
