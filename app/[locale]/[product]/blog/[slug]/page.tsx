@@ -28,10 +28,18 @@ export async function generateMetadata({ params }: BlogPostProps) {
 
     const metadata = await setPageMetadata(res?.data?.blogs?.seo, product, "Blog");
 
-    // Without an explicit Open Graph image in the CMS, let the generated
-    // opengraph-image route (banner + author photo) take over
-    if (!res?.data?.blogs?.seo?.openGraphImage && metadata.openGraph) {
-      delete metadata.openGraph.images;
+    // Without an explicit Open Graph image in the CMS, use the generated
+    // opengraph-image route (banner + author photo). Point at its public path:
+    // Next derives the convention URL from the internal route
+    // (/en/YakShaver/...), which the middleware would rewrite to a 404.
+    if (!res?.data?.blogs?.seo?.openGraphImage) {
+      const generatedImage = `/blog/${slug}/opengraph-image`;
+      if (metadata.openGraph) {
+        metadata.openGraph.images = [generatedImage];
+      }
+      if (metadata.twitter) {
+        metadata.twitter.images = [generatedImage];
+      }
     }
     return metadata;
   } catch (error) {

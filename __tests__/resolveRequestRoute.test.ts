@@ -123,3 +123,54 @@ describe("resolveRequestRoute preview-product memory (local/staging)", () => {
     expect(resolved?.forgetProduct).toBeUndefined();
   });
 });
+
+describe("resolveRequestRoute internal-path pass-through", () => {
+  it("serves an already-internal og:image URL on a production host", () => {
+    expect(
+      resolveRequestRoute({
+        hostname: "yakshaver.ai",
+        pathname: "/en/YakShaver/blog/new-support-macos/opengraph-image",
+        productList,
+        env,
+      })
+    ).toMatchObject({
+      locale: "en",
+      product: "YakShaver",
+      internalPath: "/en/YakShaver/blog/new-support-macos/opengraph-image",
+    });
+  });
+
+  it("serves an already-internal zh URL on the .cn domain", () => {
+    expect(
+      resolveRequestRoute({
+        hostname: "yakshaver.cn",
+        pathname: "/zh/YakShaver/blog/some-post/opengraph-image",
+        productList,
+        env,
+      })
+    ).toMatchObject({
+      locale: "zh",
+      product: "YakShaver",
+      internalPath: "/zh/YakShaver/blog/some-post/opengraph-image",
+    });
+  });
+
+  it("does not double-prefix an internal path on a preview host", () => {
+    expect(
+      resolveRequestRoute({
+        hostname: "ssw-products-git-x.vercel.app",
+        pathname: "/en/YakShaver/blog/x/opengraph-image",
+        productList,
+        env,
+      })
+    ).toMatchObject({
+      internalPath: "/en/YakShaver/blog/x/opengraph-image",
+    });
+  });
+
+  it("does not treat /en/<non-product> as internal", () => {
+    expect(
+      resolveRequestRoute({ hostname: "yakshaver.ai", pathname: "/en/about", productList, env })
+    ).toMatchObject({ internalPath: "/en/YakShaver/en/about" });
+  });
+});

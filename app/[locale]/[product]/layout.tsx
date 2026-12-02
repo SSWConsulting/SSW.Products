@@ -9,6 +9,7 @@ import { getDomainForTenant } from "@utils/tenancy";
 import "@app/globals.css";
 import QueryProvider from "@comps/providers/QueryProvider";
 import HostnameProvider from "@comps/providers/HostnameProvider";
+import LocaleProvider from "@comps/providers/LocaleProvider";
 
 const inter = Inter({
   weight: ["400", "600", "700"],
@@ -121,6 +122,7 @@ export default async function RootLayout({
           {skipLinkLabel}
         </a>
         <HostnameProvider hostname={hostname}>
+          <LocaleProvider locale={locale}>
           <QueryProvider>
             {/* The clip wraps the nav too, so a block's glow can rise behind it */}
             <div className="overflow-clip grow">
@@ -135,6 +137,7 @@ export default async function RootLayout({
             </div>
           </QueryProvider>
           <FooterServer product={product} locale={locale} />
+          </LocaleProvider>
         </HostnameProvider>
       </body>
     </html>
