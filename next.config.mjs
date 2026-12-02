@@ -1,3 +1,43 @@
+// Report-only for now: browsers log what the policy would block but block
+// nothing. Once the console is clean on all 4 sites, rename the header to
+// Content-Security-Policy and drop 'unsafe-inline' from script-src.
+// Vercel already sends Strict-Transport-Security, so it isn't set here.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  [
+    "script-src 'self' 'unsafe-inline'",
+    process.env.NODE_ENV === "development" ? "'unsafe-eval'" : "",
+    "https://www.googletagmanager.com https://plausible.io https://portal.yakshaver.ai",
+    "https://cxppusa1formui01cdnsa01-endpoint.azureedge.net https://*.mkt.dynamics.com",
+  ]
+    .filter(Boolean)
+    .join(" "),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' https:",
+  [
+    "connect-src 'self' https://*.tinajs.io https://*.tina.io https://plausible.io",
+    "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+    "https://*.yakshaver.ai https://*.mkt.dynamics.com",
+  ].join(" "),
+  // 'self' because the Tina editor at /admin shows the site in an iframe
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.jotform.com https://*.tina.io https://*.tinajs.io",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://*.jotform.com https://*.mkt.dynamics.com",
+  "frame-ancestors 'self'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Only our own pages may frame the sites (the Tina editor does)
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -14,6 +54,9 @@ const nextConfig = {
       "./public/*/Devs/**/*",
       "./public/default-images/**/*",
     ],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
     return [
