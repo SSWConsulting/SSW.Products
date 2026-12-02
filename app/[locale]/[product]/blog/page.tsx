@@ -2,9 +2,11 @@ import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query
 import { BlogSearchProvider } from "@comps/providers/BlogSearchProvider";
 import BlogIndexClient from "@comps/shared/BlogIndexClient";
 import client from "@tina/__generated__/client";
+import { filterEdgesByTenant, getAllConnectionEdges } from "@utils/tina";
 import { getBlogsForProduct } from "@utils/fetchBlogs";
+import { getFeaturedBlogTitles } from "@utils/featuredBlogTitles";
 import { getBlogIndexWithFallback } from "@utils/i18n";
-import { localeFromBreadcrumbs } from "@utils/localeFromBreadcrumbs";
+import { staticParamsFromConnection } from "@utils/staticParams";
 
 interface BlogIndex {
   params: Promise<{ locale: string; product: string }>;
@@ -16,44 +18,37 @@ export async function generateMetadata({ params }: BlogIndex) {
     title: `${product} - Blog - Product News, Updates & Announcements`,
     description: `Explore the latest news, updates, and insights from the ${product} team, including product releases and announcements.`,
     openGraph: {
+      siteName: product,
+      type: "website",
       title: `${product} - Blog - Product News, Updates & Announcements`,
       description: `Explore the latest news, updates, and insights from the ${product} team, including product releases and announcements.`,
-      images: `./public/default-images/${product}-default.png`,
+      images: `/default-images/${product}-og.png`,
+    },
+    twitter: {
+      card: "summary_large_image",
     },
   };
 }
 
 export async function generateStaticParams() {
-  const sitePosts = await client.queries.blogsConnection({});
-  const seen = new Set<string>();
-  const params: { locale: string; product: string }[] = [];
-  for (const edge of sitePosts.data.blogsConnection?.edges ?? []) {
-    const breadcrumbs = edge?.node?._sys.breadcrumbs ?? [];
-    const product = breadcrumbs[0];
-    if (!product) continue;
-    const locale = localeFromBreadcrumbs(breadcrumbs);
-    const key = `${locale}/${product}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    params.push({ locale, product });
-  }
-  return params;
+  const edges = await getAllConnectionEdges(
+    (vars) => client.queries.blogsConnection(vars),
+    "blogsConnection"
+  );
+  return staticParamsFromConnection(edges, () => ({}));
 }
 
 const getCategories = async (product: string) => {
-  const posts = await client.queries.blogsConnection();
-  const filteredPosts = posts.data.blogsConnection.edges?.filter((blog) =>
-    blog?.node?._sys?.path.includes(product),
+  const edges = await getAllConnectionEdges(
+    (vars) => client.queries.blogsConnection(vars),
+    "blogsConnection"
   );
-  let categories: string[] = [];
-  if (filteredPosts) {
-    categories = filteredPosts.reduce<string[]>((acc, curr) => {
-      const category = curr?.node?.category;
-      if (category && !acc.includes(category)) return [...acc, category];
-      return acc;
-    }, []);
-  }
-  return categories;
+  const filteredPosts = filterEdgesByTenant(edges, product);
+  return filteredPosts.reduce<string[]>((acc, curr) => {
+    const category = curr?.node?.category;
+    if (category && !acc.includes(category)) return [...acc, category];
+    return acc;
+  }, []);
 };
 
 export default async function BlogIndex({ params }: BlogIndex) {
@@ -63,7 +58,13 @@ export default async function BlogIndex({ params }: BlogIndex) {
   const queryClient = new QueryClient();
   await queryClient.prefetchInfiniteQuery({
     queryKey: [`blogs${locale || "en"}`],
-    queryFn: () => getBlogsForProduct({ product, locale }),
+    // Leave the featured post out of the Latest list so it isn't shown twice
+    queryFn: () =>
+      getBlogsForProduct({
+        product,
+        locale,
+        filteredBlogs: getFeaturedBlogTitles(tinaData.data.blogsIndex.blocks),
+      }),
     initialPageParam: undefined,
   });
   const dehydratedState = dehydrate(queryClient, {});

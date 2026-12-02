@@ -1,16 +1,28 @@
 import { TinaMarkdown, TinaMarkdownContent } from "tinacms/dist/rich-text";
+import MarkdownLink from "@tina/tinamarkdownStyles/Link";
 
 import { tinaField } from "tinacms/dist/react";
+import LinkableHeading from "../LinkableHeading";
 import Actions from "./ActionsButton";
-import {
-  curlyBracketFormatter,
-  SSWRedCurlyBracketFormatter,
-} from "./Hero/Hero";
+import { curlyBracketFormatter } from "./Hero/Hero";
 
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { BsCheck } from "react-icons/bs";
 import { BookingButton } from "./BookingButton";
 import { ButtonVariant } from "./buttonEnum";
+
+// Wraps each {curly-bracketed} part of a feature in red. red-400, not the SSW
+// red: #CC4141 is about 3:1 on the dark cards, too low for body text.
+const redHighlightFormatter = (text: string) =>
+  text?.split(/({.*?})/).map((part, index) =>
+    part.startsWith("{") && part.endsWith("}") ? (
+      <span key={index} className="text-red-400">
+        {part.slice(1, -1)}
+      </span>
+    ) : (
+      part
+    )
+  );
 
 interface PlanAction {
   label: string;
@@ -79,20 +91,22 @@ const Pricing = ({ data }: PricingProps) => {
   return (
     <div className="pricing-component first:pt-20 container mx-auto px-4 mb-14 lg:mb-4 md:mt-0 lg:pb-20">
       {title && (
-        <h1
-          className="text-4xl text-center font-semibold text-white mb-4"
+        <LinkableHeading
+          as="h1"
+          anchor={title}
+          className="text-center mb-4"
           data-tina-field={tinaField(data, "title")}
         >
           {curlyBracketFormatter(title)}
-        </h1>
+        </LinkableHeading>
       )}
 
       {description && (
         <div
-          className="text-white text-base text-center px-4 mb-8 [&_a]:text-[#CC4141] [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-red-400"
+          className="text-white text-base text-center px-4 mb-8"
           data-tina-field={tinaField(data, "description")}
         >
-          <TinaMarkdown content={description} />
+          <TinaMarkdown content={description} components={{ a: MarkdownLink }} />
         </div>
       )}
 
@@ -145,15 +159,16 @@ const AddOns = ({ addOns }: { addOns: AddOn }) => {
     <div className="flex max-w-3xl mx-auto p-10 my-4 lg:my-8 flex-col w-full bg-gradient-to-r to-[#141414] via-[#131313] from-[#0e0e0e] border-white/20 border-2 rounded-xl">
       <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-20">
         <div className="flex flex-col">
-          <h3 className="text-3xl font-bold text-white mb-2">
+          <p className="text-3xl font-bold text-white mb-2">
             {curlyBracketFormatter(addOns?.title)}
-          </h3>
-          <span className="text-white/50 mb-2">{addOns?.description}</span>
+          </p>
+          <span className="text-gray-300 mb-2">{addOns?.description}</span>
           <div className="flex flex-row text-baseline items-baseline gap-2">
-            <h3 className="text-3xl font-bold text-white mb-2">
+            {/* a price is not a heading: it was an h3 purely for the type scale */}
+            <span className="text-3xl font-bold text-white mb-2">
               {addOns?.price}
-            </h3>
-            <span className="text-white/50">{addOns?.subPriceText}</span>
+            </span>
+            <span className="text-gray-400">{addOns?.subPriceText}</span>
           </div>
         </div>
         <div className="flex flex-col">
@@ -198,18 +213,18 @@ const PlanCard = ({ plan, index, data, isRecommended }: PlanCardProps) => {
       <div className="flex gap-2 items-center ">
         {plan.planTier && (
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-3xl font-bold">{plan.planTier}</h3>
+            <p className="text-3xl font-bold">{plan.planTier}</p>
           </div>
         )}
 
         {isRecommended && (
-          <div className="text-white text-center text-xs bg-linear-to-br from-red-400 to-red-700 rounded-full h-auto px-4 py-1 -mt-1">
+          <div className="text-center text-xs bg-ssw-red rounded-full px-4 py-1 -mt-1">
             {plan.recommendation || "Most Popular"}
           </div>
         )}
       </div>
       {plan.planDescription && (
-        <p className="text-base pb-3 text-white/50 h-14">
+        <p className="pb-3 text-gray-300 h-14">
           {curlyBracketFormatter(plan.planDescription)}
         </p>
       )}
@@ -217,7 +232,7 @@ const PlanCard = ({ plan, index, data, isRecommended }: PlanCardProps) => {
       <div className="flex text-center items-baseline gap-2 pb-3">
         {plan.price && <p className="text-3xl font-bold ">{plan.price}</p>}
         {plan.subPriceText && (
-          <p className="text-base text-white/50">{plan.subPriceText}</p>
+          <p className="text-gray-400">{plan.subPriceText}</p>
         )}
       </div>
       <div className="flex-col mt-auto py-6 ">
@@ -254,20 +269,21 @@ const PlanCard = ({ plan, index, data, isRecommended }: PlanCardProps) => {
       </div>
 
       <div className="flex-col pb-3 grow">
-        <h3 className="text-base text-white pb-1">{plan.listTitle}</h3>
+        {/* a lead-in label above the feature list, not a heading */}
+        <p className="text-base text-white pb-1">{plan.listTitle}</p>
         {plan.listItems?.map((item: string, index: number) => (
           <div key={index} className="flex items-start gap-2 py-1">
             <BsCheck
               className={`mt-[2px] text-xl bg-transparent text-[#CC4141]`}
             />
-            <span className="text-white/50">
-              {SSWRedCurlyBracketFormatter(item)}
+            <span className="text-gray-300">
+              {redHighlightFormatter(item)}
             </span>
           </div>
         ))}
       </div>
       {plan.priceDescription && (
-        <div className="text-sm text-white/50 pb-3 ">
+        <div className="text-sm text-gray-400 pb-3">
           {curlyBracketFormatter(plan.priceDescription)}
         </div>
       )}

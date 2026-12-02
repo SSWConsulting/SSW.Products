@@ -27,8 +27,8 @@ export async function POST(request: Request) {
             throw new BadRequestError("Missing relativePath parameter");
         }
         
-        // English-only preview/fallback route; branch is the 4th positional arg.
-        const data = await getBlogPageData(product, relativePath, "en", branch);
+        // English-only preview/fallback route.
+        const data = await getBlogPageData({ product, slug: relativePath, locale: "en", branch });
         return new Response(JSON.stringify(data), {status: 200});
     }
     catch(error) {

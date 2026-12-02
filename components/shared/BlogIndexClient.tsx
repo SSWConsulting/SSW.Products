@@ -1,11 +1,10 @@
 "use client";
-import type { Author } from "@/types/author";
 import Container from "@comps/Container";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { tinaField, useTina } from "tinacms/dist/react";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
 import {
@@ -20,14 +19,17 @@ import { BlogCard, SkeletonCard } from "@comps/BlogCard";
 import type client from "../../tina/__generated__/client";
 import { BlogsIndexBlocks, Maybe } from "../../tina/__generated__/types";
 import { extractBlurbAsTinaMarkdownContent } from "../../utils/extractBlurbAsTinaMarkdownContent";
+import { getFeaturedBlogTitles } from "../../utils/featuredBlogTitles";
+import { getBlogListEmptyMessage } from "../../utils/blogListEmptyMessage";
 import { ALL_CATEGORY, useBlogSearch } from "../providers/BlogSearchProvider";
 import type { BlogsResponse } from "../../utils/fetchBlogs";
 import { Button } from "../ui/button";
 import ArticleMetadata from "./ArticleMetadata";
+import Author from "./Author";
 import CategoryLabel from "./CategoryLabel";
 import GridBackground from "./GridBackground";
-import ReadMore from "./ReadMore";
 import { useContextualLink } from "@utils/contextualLink";
+import { isUncategorized } from "@utils/category";
 
 type BlogTinaProps = Awaited<ReturnType<typeof client.queries.blogsIndex>>;
 
@@ -74,6 +76,9 @@ const FeaturedArticle = ({
 }: RemoveTinaMetadata<FeaturedBlog>) => {
   const { searchTerm } = useBlogSearch();
   const contextualHref = useContextualLink();
+  const blogUrl = featuredBlog
+    ? contextualHref(`/blog/${featuredBlog._sys.filename}`)
+    : "";
   return (
     <>
       {featuredBlog && !searchTerm && (
@@ -87,7 +92,17 @@ const FeaturedArticle = ({
                 {props.title}
               </h2>
             )}
-            <div className="bg-linear-to-r to-[#141414] via-[#131313] from-[#0e0e0e] border border-white/20 rounded-xl overflow-hidden shadow-xl">
+            {/* The featured card keeps its own box so it stands out from the
+                grid, but shares the grid card's order, author and hover (#874) */}
+            <div className="group relative bg-linear-to-r to-[#141414] via-[#131313] from-[#0e0e0e] rounded-xl overflow-hidden shadow-xl">
+              {/* the title already links to the post; hide this full-card
+                  overlay link from assistive tech so it isn't announced twice */}
+              <Link
+                href={blogUrl}
+                className="absolute inset-0 z-20"
+                aria-hidden
+                tabIndex={-1}
+              />
               <div className="flex flex-col lg:flex-row">
                 <div className="relative w-full grow md:basis-4/12 aspect-video">
                   <div className="w-full h-full lg:mask-to-right mask-to-bottom">
@@ -96,7 +111,7 @@ const FeaturedArticle = ({
 
                   {featuredBlog.bannerImage && (
                     <div className="inset-0 flex items-center justify-center absolute">
-                      <div className="h-5/6 lg:h-auto lg:w-5/6 rounded-md overflow-hidden mask-to-bottom aspect-video relative">
+                      <div className="h-5/6 lg:h-auto lg:w-5/6 rounded-md overflow-hidden mask-to-bottom aspect-video relative transition-transform duration-700 group-hover:scale-105">
                         <Image
                           priority={true}
                           aria-hidden={true}
@@ -111,29 +126,34 @@ const FeaturedArticle = ({
                 </div>
 
                 <div className="p-8 md:basis-8/12 flex gap-3 flex-col">
-                  {featuredBlog.category && (
-                    <CategoryLabel className="text-sm">
-                      {featuredBlog.category}
-                    </CategoryLabel>
+                  {!isUncategorized(featuredBlog.category) && (
+                    <CategoryLabel>{featuredBlog.category}</CategoryLabel>
                   )}
-                  <Link href={contextualHref(`/blog/${featuredBlog._sys.filename}`)}>
-                    <h3 className="sm:text-2xl text-xl font-bold hover:text-ssw-red transition-colors">
+                  <Link className="w-fit" href={blogUrl}>
+                    <h3 className="sm:text-2xl text-xl font-bold group-hover:text-ssw-red transition-colors">
                       {featuredBlog?.title}
                     </h3>
                   </Link>
-                  <Author {...featuredBlog} />
-                  <ArticleMetadata className="" {...featuredBlog} />
 
-                  <section className="text-gray-300 text-sm md:text-base mb-6 line-clamp-2 md:line-clamp-none">
+                  <section className="text-gray-300 text-base line-clamp-3 md:line-clamp-none">
                     <TinaMarkdown
                       content={extractBlurbAsTinaMarkdownContent(
                         featuredBlog?.body,
                         2
                       )}
+                      // the whole card links to the post, so a link in the
+                      // blurb couldn't be clicked: show it as text (#858)
+                      components={{
+                        a: (props: { children: ReactNode } | undefined) => (
+                          <span>{props?.children}</span>
+                        ),
+                      }}
                     />
                   </section>
-                  <div className="flex justify-between items-center">
-                    <ReadMore fileName={featuredBlog._sys.filename || ""} />
+                  {/* author and date under the blurb, like the grid cards */}
+                  <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    <Author {...featuredBlog} />
+                    <ArticleMetadata {...featuredBlog} />
                   </div>
                 </div>
               </div>
@@ -152,6 +172,7 @@ type BlocksProps = {
 };
 
 const Blocks = ({ blocks, product, locale }: BlocksProps) => {
+  const featuredTitles = getFeaturedBlogTitles(blocks);
   return (
     <>
       {blocks.map((block) => {
@@ -161,7 +182,14 @@ const Blocks = ({ blocks, product, locale }: BlocksProps) => {
           case "BlogsIndexBlocksCallToAction":
             return <CallToAction className="container" {...block} />;
           case "BlogsIndexBlocksArticleList":
-            return <RecentArticles {...block} product={product} locale={locale} />;
+            return (
+              <RecentArticles
+                {...block}
+                product={product}
+                locale={locale}
+                featuredTitles={featuredTitles}
+              />
+            );
           case "BlogsIndexBlocksFeaturedBlog":
             return <FeaturedArticle {...block} />;
           default:
@@ -175,10 +203,25 @@ const Blocks = ({ blocks, product, locale }: BlocksProps) => {
 const RecentArticles = ({
   product,
   locale,
+  featuredTitles,
   ...props
-}: RemoveTinaMetadata<ArticleListProps> & { product: string; locale?: string }) => {
+}: RemoveTinaMetadata<ArticleListProps> & {
+  product: string;
+  locale?: string;
+  featuredTitles?: string[];
+}) => {
   const { searchTerm, selectedCategory } = useBlogSearch();
-  const { data, fetchNextPage, isFetchingNextPage, isLoading, isFetching } =
+  const category =
+    selectedCategory === ALL_CATEGORY ? undefined : selectedCategory;
+  const {
+    data,
+    fetchNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } =
     useInfiniteQuery({
       queryKey: [`blogs${searchTerm}${selectedCategory}${locale || 'en'}`],
       queryFn: async ({ pageParam }) => {
@@ -188,10 +231,16 @@ const RecentArticles = ({
           body: JSON.stringify({
             product,
             startCursor: pageParam || undefined,
+            // The first page stays small; "Load All" brings in
+            // every remaining article at once
+            loadAll: Boolean(pageParam),
             keyword: searchTerm || undefined,
-            category:
-              selectedCategory === ALL_CATEGORY ? undefined : selectedCategory,
+            category,
             locale,
+            // The featured post sits above this list, so leave it out to avoid
+            // showing it twice (#550). It's hidden while searching, so let a
+            // search still find it.
+            excludeTitles: searchTerm ? undefined : featuredTitles,
           }),
         });
         if (!res.ok) throw new Error("Failed to fetch blogs");
@@ -208,6 +257,12 @@ const RecentArticles = ({
   const lastPage = data?.pages[totalPages - 1];
   const remainingPages = lastPage?.remainingPages || 0;
   const hasMoreBlogs = remainingPages > 0;
+  const emptyMessage = getBlogListEmptyMessage({
+    pages: data?.pages,
+    isFetchingNextPage,
+    isFiltering: Boolean(searchTerm || category),
+    hasFeaturedPost: Boolean(featuredTitles?.length),
+  });
 
   return (
     <Container className="w-full">
@@ -219,10 +274,23 @@ const RecentArticles = ({
           {props.title}
         </h2>
       )}
-      {!data?.pages.length && !isFetchingNextPage && !isLoading ? (
-        <span className="mx-auto block w-fit">No results found</span>
-      ) : (
-        <div className="grid lg:grid-cols-2 2xl:grid-cols-3 gap-4 lg:gap-8">
+      {/* Always on the page, so screen readers announce a message that
+          appears in it, such as a search with no match */}
+      <div role="status">
+        {isError && !data && (
+          <span className="mx-auto block w-fit">
+            Couldn&apos;t load posts.{" "}
+            <button className="underline" onClick={() => refetch()}>
+              Try again
+            </button>
+          </span>
+        )}
+        {emptyMessage && (
+          <span className="mx-auto block w-fit">{emptyMessage}</span>
+        )}
+      </div>
+      {!emptyMessage && (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
           {data?.pages.map((page) =>
             page?.blogs?.map((edge, index) => {
               const post = edge?.node;
@@ -234,7 +302,7 @@ const RecentArticles = ({
                     body={post.body}
                     bannerImage={post.bannerImage}
                     date={post.date}
-                    groupHover={false}
+                    groupHover
                     readLength={post.readLength}
                     title={post.title}
                     author={{
@@ -261,14 +329,14 @@ const RecentArticles = ({
               fetchNextPage();
             }}
             className="gap-1"
-            variant={"secondary"}
+            variant="outlinedWhite"
           >
             {isFetching ? (
               <>
                 Loading <LoaderCircle className="animate-spin animate size-4" />
               </>
             ) : (
-              <>Load More Articles</>
+              <>Load All</>
             )}
           </Button>
         )}
@@ -287,37 +355,6 @@ const PlaceholderCards = ({ cards }: PlaceholderCardsProps) => {
   ));
 };
 
-const Author = ({
-  authorImage,
-  sswPeopleLink,
-  author,
-}: {
-  authorImage?: string | null;
-  sswPeopleLink?: string | null;
-  author?: string | null;
-}) => {
-  return (
-    <div className="flex gap-3 items-center">
-      <div className="size-8 items-center relative rounded-full overflow-hidden">
-        <Image
-          src={authorImage || "/default-images/Placeholder-profile.png"}
-          alt="placeholder blog author"
-          fill
-          className="object-cover"
-        />
-      </div>
-      <p className="font-medium h-fit">
-        {sswPeopleLink ? (
-          <Link className="hover:underline" href={sswPeopleLink}>
-            {author}
-          </Link>
-        ) : (
-          <>{author}</>
-        )}
-      </p>
-    </div>
-  );
-};
 const HeroSearch = (props: RemoveTinaMetadata<HeroSearchProps>) => {
   const debounceTime = 1000;
   const {
@@ -366,7 +403,7 @@ const HeroSearch = (props: RemoveTinaMetadata<HeroSearchProps>) => {
               onChange={(e) => {
                 setSearchTerm(e.target.value);
               }}
-              placeholder="Search articles..."
+              placeholder="Search the blog…"
               className="w-full bg-ssw-charcoal placeholder:text-gray-300! border text-white border-white/20 rounded-lg py-3 px-4 pl-12 focus:outline-hidden"
             />
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-300 h-5 w-5" />
@@ -380,7 +417,7 @@ const HeroSearch = (props: RemoveTinaMetadata<HeroSearchProps>) => {
                   onClick={() => {
                     if (setSelectedCategory) setSelectedCategory(category);
                   }}
-                  variant={category === selectedCategory ? "default" : "ghost"}
+                  variant={category === selectedCategory ? "solidRed" : "ghost"}
                   key={`button ${index}`}
                 >
                   {category || ALL_CATEGORY}

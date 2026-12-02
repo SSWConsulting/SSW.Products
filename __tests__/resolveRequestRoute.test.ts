@@ -40,7 +40,13 @@ describe("resolveRequestRoute", () => {
   it("local path starting with a product is not double-prefixed", () => {
     expect(
       resolveRequestRoute({ hostname: "localhost:3000", pathname: "/SSW/about", productList, env })
-    ).toEqual({ locale: "en", product: "SSW", internalPath: "/en/SSW/about" });
+    ).toEqual({
+      locale: "en",
+      product: "SSW",
+      internalPath: "/en/SSW/about",
+      // the path product is remembered on local/staging, like the old middleware
+      rememberProduct: "SSW",
+    });
   });
   it("staging (vercel.app) behaves like local", () => {
     const stagingResult = resolveRequestRoute({ hostname: "ssw-products.vercel.app", pathname: "/", productList, env });
@@ -51,5 +57,69 @@ describe("resolveRequestRoute", () => {
     expect(
       resolveRequestRoute({ hostname: "unknown.example.com", pathname: "/", productList, env })
     ).toBeNull();
+  });
+});
+
+describe("resolveRequestRoute preview-product memory (local/staging)", () => {
+  it("remembers ?product= on the next response", () => {
+    const resolved = resolveRequestRoute({
+      hostname: "localhost:3000",
+      pathname: "/docs",
+      productList,
+      env,
+      previewProduct: { query: "SSW", cookie: null },
+    });
+    expect(resolved).toMatchObject({ locale: "en", product: "SSW", rememberProduct: "SSW" });
+    expect(resolved?.internalPath).toBe("/en/SSW/docs");
+  });
+
+  it("falls back to the remembered cookie product", () => {
+    const resolved = resolveRequestRoute({
+      hostname: "ssw-products.vercel.app",
+      pathname: "/docs",
+      productList,
+      env,
+      previewProduct: { query: null, cookie: "SSW" },
+    });
+    expect(resolved).toMatchObject({ locale: "en", product: "SSW" });
+    expect(resolved?.rememberProduct).toBeUndefined();
+  });
+
+  it("?product=default forgets the cookie and uses the default product", () => {
+    const resolved = resolveRequestRoute({
+      hostname: "localhost:3000",
+      pathname: "/docs",
+      productList,
+      env,
+      previewProduct: { query: "default", cookie: "SSW" },
+    });
+    expect(resolved).toMatchObject({ locale: "en", product: "YakShaver", forgetProduct: true });
+  });
+
+  it("a product in the path wins over query and cookie", () => {
+    const resolved = resolveRequestRoute({
+      hostname: "localhost:3000",
+      pathname: "/SSW/docs",
+      productList,
+      env,
+      previewProduct: { query: "YakShaver", cookie: "Tiger" },
+    });
+    expect(resolved).toMatchObject({ locale: "en", product: "SSW" });
+    expect(resolved?.internalPath).toBe("/en/SSW/docs");
+    // the path product routes the request, but ?product= is what gets remembered
+    expect(resolved?.rememberProduct).toBe("YakShaver");
+  });
+
+  it("production requests never carry preview-product memory", () => {
+    const resolved = resolveRequestRoute({
+      hostname: "yakshaver.ai",
+      pathname: "/docs",
+      productList,
+      env,
+      previewProduct: { query: "SSW", cookie: "SSW" },
+    });
+    expect(resolved).toMatchObject({ locale: "en", product: "YakShaver" });
+    expect(resolved?.rememberProduct).toBeUndefined();
+    expect(resolved?.forgetProduct).toBeUndefined();
   });
 });

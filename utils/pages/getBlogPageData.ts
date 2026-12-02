@@ -5,7 +5,17 @@ import { formatDate } from "@utils/formatDate";
 import { getBlogWithFallback } from "@utils/i18n";
 import NotFoundError from "../../src/errors/not-found";
 
-async function getBlogPageData(product: string, slug: string, locale = "en", branch?: string) {
+async function getBlogPageData({
+  product,
+  slug,
+  locale = "en",
+  branch,
+}: {
+  product: string;
+  slug: string;
+  locale?: string;
+  branch?: string;
+}) {
   const res = await getBlogWithFallback({ product, slug, locale, branch });
   if (!res?.data?.blogs) {
     throw new NotFoundError("Blog post not found");
@@ -16,6 +26,8 @@ async function getBlogPageData(product: string, slug: string, locale = "en", bra
       if (!blog?.node) return acc;
       const {
         author,
+        authorImage,
+        sswPeopleLink,
         date,
         title,
         _sys,
@@ -29,6 +41,8 @@ async function getBlogPageData(product: string, slug: string, locale = "en", bra
         {
           readLength,
           author,
+          authorImage,
+          sswPeopleLink,
           date,
           title,
           slug: _sys.filename,

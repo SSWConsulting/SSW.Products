@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import { STANDALONE_LINK_CLASSES } from "@tina/tinamarkdownStyles/linkClasses";
+import { buttonVariants } from "@comps/ui/button";
 import { RemoveTinaMetadata } from "@/types/tina";
 import Image from "next/image";
 import NextLink from "next/link";
@@ -12,6 +14,7 @@ import {
   PagesPageBlocksTryItNow,
 } from "../../../tina/__generated__/types";
 import Container from "../../Container";
+import LinkableHeading from "../LinkableHeading";
 import PurpleSunBackground from "../Background/PurpleSunBackground";
 import Link from "@tina/tinamarkdownStyles/Link";
 import { YouTubeEmbed } from "../YouTubeEmbed";
@@ -52,12 +55,13 @@ export const TryItNow = (props: TryItNowProps & { aspectRatio?: string }) => {
       <div className="w-full z-0 h-fit relative">
         <div className=" text-white z-20 border-2 border-gray-lighter/40 relative w-full py-12 bg-gray-dark mx-auto rounded-3xl px-8">
           {tryItNowTitle && (
-            <h2
+            <LinkableHeading
+              as="h2"
               data-tina-field={tinaField(props, "tryItNowTitle")}
-              className="text-[1.75rem] font-semibold text-center mb-7"
+              className="text-center mb-7"
             >
               {tryItNowTitle}
-            </h2>
+            </LinkableHeading>
           )}
           {/* main box */}
           <div className="grid relative z-10 grid-cols-1 md:grid-cols-3 gap-4">
@@ -73,7 +77,7 @@ export const TryItNow = (props: TryItNowProps & { aspectRatio?: string }) => {
         <div className="absolute bg-gray-dark/75 inset-y-4 rounded-3xl inset-x-8 z-10 -bottom-4"></div>
       </div>
       {props.bottomLinks && (
-        <div className="flex w-fit text-sm font-bold mx-auto  text-white md:grid-cols-3 mt-32">
+        <div className="flex w-fit text-sm font-semibold mx-auto  text-white md:grid-cols-3 mt-32">
           {props.bottomLinks.map((link, index) => {
             if (!link) return <></>;
             const BottomComponent = ({
@@ -90,7 +94,7 @@ export const TryItNow = (props: TryItNowProps & { aspectRatio?: string }) => {
                     <NextLink
                       target="_blank"
                       {...props}
-                      className={cn(className, "hover:underline")}
+                      className={cn(className, STANDALONE_LINK_CLASSES)}
                       href={link.url}
                     >
                       {children}
@@ -152,12 +156,12 @@ const Card = ({ card, key }: CardProps) => {
       )}
     >
       {card?.title && (
-        <h3
+        <LinkableHeading
+          as="h3"
           data-tina-field={tinaField(card, "title")}
-          className="text-2xl font-semibold"
         >
           {card.title}
-        </h3>
+        </LinkableHeading>
       )}
 
       {card?.description && (
@@ -225,38 +229,43 @@ const ConditionalLink = ({ href, children }: { href?: string | null; children: R
 };
 
 const CardButton = (button: CardButtonProps) => {
-  const WrapperComponent = ({
-    children,
-    button,
-  }: {
-    children: ReactNode;
-    button: CardButtonProps;
-  }) => {
-    return ConditionalLink({ href: button.link, children });
-  };
-  return (
-    <WrapperComponent button={button}>
-      <div className="font-bold bg-ssw-red rounded-xl py-4 text-center">
-        <span data-tina-field={tinaField(button)}>
-          <TinaMarkdown
-            content={button.label}
-            components={{
-              img: (props?: { url: string }) => (
-                <span className="size-5 mx-1 relative align-text-top inline-block">
-                  <Image
-                    className=""
-                    src={props?.url || ""}
-                    aria-hidden="true"
-                    alt=""
-                    fill={true}
-                  />
-                </span>
-              ),
-            }}
-          />
-        </span>
-      </div>
-    </WrapperComponent>
+  const className = cn(
+    buttonVariants({ variant: "solidRed", size: "large" }),
+    "w-full"
+  );
+  const label = (
+    <span data-tina-field={tinaField(button)}>
+      <TinaMarkdown
+        content={button.label}
+        components={{
+          img: (props?: { url: string }) => (
+            <span className="size-5 mx-1 relative align-text-top inline-block">
+              <Image
+                className=""
+                src={props?.url || ""}
+                aria-hidden="true"
+                alt=""
+                fill={true}
+              />
+            </span>
+          ),
+        }}
+      />
+    </span>
+  );
+
+  // The link itself is the button, so it gets the hover and focus states
+  return button.link ? (
+    <NextLink
+      href={button.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {label}
+    </NextLink>
+  ) : (
+    <div className={className}>{label}</div>
   );
 };
 

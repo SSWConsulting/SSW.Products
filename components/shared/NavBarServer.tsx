@@ -1,6 +1,7 @@
 import { NavGroup } from "@/types/nav-group";
 import { NavigationBarLeftNavItemStringItem as NavItem } from "@tina/__generated__/types";
-import { getNavigationBarWithFallback } from "@utils/i18n";
+import { withAssetVersion } from "@utils/assetVersion";
+import { getHostname, getNavigationBarWithFallback } from "@utils/i18n";
 import NavBarClient from "./NavBarClient";
 
 interface NavBarServerProps {
@@ -10,7 +11,9 @@ interface NavBarServerProps {
 
 export default async function NavBarServer({ product, locale }: NavBarServerProps) {
   const result = await getNavigationBarWithFallback(product, locale);
-  
+  // Strip any port so this matches window.location.hostname after hydration.
+  const hostname = (await getHostname()).split(":")[0];
+
   if (!result?.data) {
     return null;
   }
@@ -70,7 +73,12 @@ export default async function NavBarServer({ product, locale }: NavBarServerProp
 
   const bannerImage =
     normalizedImgSrc && imgHeight && imgWidth
-      ? { imgHeight, imgSrc: normalizedImgSrc, imgWidth }
+      ? {
+          imgHeight,
+          imgSrc: withAssetVersion(normalizedImgSrc),
+          imgWidth,
+          alt: locale === "zh" ? `${product} 首页` : `${product} home`,
+        }
       : undefined;
   return (
     <NavBarClient
@@ -78,6 +86,7 @@ export default async function NavBarServer({ product, locale }: NavBarServerProp
       buttons={buttons}
       items={items}
       currentLocale={locale || 'en'}
+      hostname={hostname}
       showLanguageToggle={showLanguageToggle ?? false}
     />
   );

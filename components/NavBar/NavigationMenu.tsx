@@ -11,6 +11,8 @@ interface NavigationMenuBadgeProps {
   imgSrc: string;
   imgWidth: number;
   imgHeight: number;
+  /** The image is the link's only content, so this is the link's accessible name. */
+  alt: string;
   currentLocale?: string;
 }
 
@@ -22,6 +24,7 @@ const NavigationMenuBadge = ({
   imgSrc,
   imgWidth,
   imgHeight,
+  alt,
   currentLocale = "en",
 }: NavigationMenuBadgeProps) => {
   const aspectRatio =
@@ -40,7 +43,7 @@ const NavigationMenuBadge = ({
           className={`${heightClass} w-auto`}
           width={imgWidth}
           height={imgHeight}
-          alt="Logo"
+          alt={alt}
         />
       </Link>
     </NavigationMenu.Item>
@@ -63,8 +66,10 @@ const NavigationMenuRoot = React.forwardRef<
         `text-white sticky transition-colors justify-center z-10  duration-200 ease-in-out`,
         scrolled
           ? `shadow-xs ${
-              mobileOpened ? "bg-black" : "bg-transparent"
-            } my-2 py-4 px-6 animate-slide animate-in slide-in-from-top-3 backdrop-blur-sm animate-slide-in top-0 `
+              mobileOpened
+                ? "bg-black"
+                : "bg-ssw-charcoal/85 backdrop-blur-md border-b border-white/10"
+            } my-2 py-4 px-6 animate-slide animate-in slide-in-from-top-3 animate-slide-in top-0 `
           : `p-6 ${mobileOpened ? "bg-black" : "bg-transparent"}`,
         `z-40 w-full`
       )}

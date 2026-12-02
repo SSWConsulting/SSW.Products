@@ -1,14 +1,60 @@
 ---
 seo:
-  title: Tips to create the perfect Work Item
+  title: Tips to create the perfect work item (or email)
   description: >-
-    Get practical tips for creating clear, actionable work items with YakShaver.
-    Improve task quality and team efficiency
-title: Tips to create the perfect Work Item
+    Get practical tips for creating clear, actionable work items with YakShaver,
+    and learn how to ask YakShaver to send an email instead
+title: Tips to create the perfect work item (or email)
 date: '2025-01-28T13:00:00.000Z'
 ---
 
-Here are some tips to creating the perfect Work Item:
+YakShaver usually turns your recording into a work item (e.g. a PBI or bug). It can also [send an email](#example-2-asking-yakshaver-to-send-an-email) instead.
+
+Here are some tips to create the perfect work item (or email):
+
+## Work item or email?
+
+### Example 1: Recording for a PBI
+
+Say which project it is for and what you want changed. YakShaver creates a work item in that project.
+
+> “This is for the YakShaver project. On yakshaver.ai, when I go to the Docs page and open the search box, the console shows two accessibility errors: the dialog has no title and no description. Screen reader users won’t know what the dialog is. Please CC Calum.”
+
+![](/YakShaver/Docs/good-pbi-example.png)
+
+**✅ Figure: Good example - A PBI created by YakShaver from a 54-second recording, with a clear title, Pain, Reproduce Steps, Acceptance Criteria and a screenshot**
+
+### Example 2: Asking YakShaver to send an email
+
+Whether you get an email depends on how you record.
+
+#### Microsoft Teams or the browser extension
+
+When you record with [Microsoft Teams](/docs/recording-work-item-teams) or the [browser extension](/docs/recording-work-item-browser-extension), just ask for an email.
+
+- **How:** Say *"please send an email to Tino"* or *"can you email this to Tino?"*. Mentioning an email is not enough - it has to be a request to send one (see [State your intent](#section-1-state-your-intent))
+- **Who gets it:** The one person you name. Say *"CC ..."* for anyone who should be copied in
+- **If no name matches:** Teams sends you a card to pick the recipient
+
+#### YakShaver Anywhere
+
+In YakShaver Anywhere, the project decides, not what you say.
+
+- **How:** An admin sets the project's **work item destination** to **Email** - the same setting used for [Azure DevOps](/docs/connect-azure-devops-work-items) and [Jira Cloud](/docs/connect-jira-cloud). A project with any other destination creates a work item, even if you say "send an email"
+- **Who gets it:** Everyone you name, matched by name or [nickname](/docs/assign-using-nicknames) against people in your organization who use YakShaver. You can't email someone outside your organization
+- **CC:** Say *"CC ..."* for anyone who should be copied in. You are CC'd automatically
+- **If no name matches:** The email is sent to you
+
+This email was recorded with YakShaver Anywhere, in a project whose destination is Email:
+
+> “Hi, please send an email to Tino. Tino, I’m on the YakShaver docs, on the ‘Tips to create the perfect work item’ page. First, nice work on the new example at the top. It’s much clearer now that YakShaver can create a PBI or send an email. One small thing: the Quick Reference table at the bottom only talks about work items. Could you add a new row for emails? For example, do say ‘please send an email to someone’ when you want to send an email instead of a PBI. I think that’s all.”
+
+![](/YakShaver/Docs/yakshaver-email-outlook.png)
+
+**✅ Figure: Good example - The email YakShaver sent to Tino, with a clear subject, a link to the video, the request and a screenshot from the video**
+
+**Tip:** Use an email for things that are not a task for the backlog, like a quick question, an FYI or feedback for one person.
+
 
 ## When recording
 
@@ -16,16 +62,44 @@ Here are some tips to creating the perfect Work Item:
 
 Begin the recording by clearly stating the purpose. Avoid being vague. Your goal or the options you’re proposing should be as clear as possible.
 
-> *“Send an email task to...”*
-> *“I have a new feature request for SugarLearning...”*
+> *“Please send an email to Tino...”*  
+> *“I have a new feature request for the Northwind Project...”*
 
-### 2. Give context
+**❌ Bad example:**
+>
+> “This is broken.”
+
+**✅ Good example:**
+>
+> “Create a new bug report for the login page in the Northwind project. The issue is users can’t reset their password. (...)”
+
+Be as specific as possible so the AI knows what action to take and what project you are refering to. 
+
+
+**Pro Tip:** A good practice is to end your video by restating your intent and the project name. This reinforces your request and helps the AI generate an accurate Work Item.
+
+---
+
+## 2. Give context
 
 Refer to the area of the screen you are discussing. For example, mention the section heading when reviewing a specific section. Explain the user flow as well, such as where you came from and what you are trying to do.
 
-**Note:**  Have a look at these [best practices](/docs/giving-context)
+**Note:** Have a look at these [best practices](/docs/giving-context)
 
-### 3. Detail bug reports
+**Tip:** When reviewing someone's work, especially if it's a new project or you're not yet familiar with the person, **begin with a positive observation** before suggesting changes. This helps build trust, reinforces good work, and makes feedback easier to receive.
+
+**❌ Bad example:**
+>
+> “It’s not working here.”
+
+**✅ Good example:**
+>
+> “On the dashboard, under the ‘Reports’ section, the export button is missing.”
+
+
+---
+
+## 3. Detail bug reports
 
 For bugs, mention reproduction steps and expected behaviour.
 
@@ -33,7 +107,17 @@ For bugs, mention reproduction steps and expected behaviour.
 
 **Note:** Have a look at [drafting your bug with enough details](https://www.ssw.com.au/rules/report-bugs-and-suggestions/#tip-1-draft-your-bug-with-enough-details)
 
-### 4. Mention additional team members
+**❌ Bad example:**
+>
+> “Reset password doesn’t work.”
+
+**✅ Good example:**
+>
+> “Step 1: Go to the login page. Step 2: Enter your email and click ‘Forgot Password’. Step 3: No email is sent. I expect to receive a password reset email.”
+
+---
+
+## 4. Mention additional team members
 
 Say “CC” and their names so you include people who are not in the meeting.
 
@@ -41,32 +125,110 @@ Say “CC” and their names so you include people who are not in the meeting.
 
 **Note:** Creating a PBI or bug report will automatically CC the Product Owner and Tech Lead. [Why?](/docs/user-mention-guidelines-in-work-item-descriptions)
 
-### 5. Collaborative effort goes a long way
+**❌ Bad example:**
+>
+> “Let someone else know.”
+
+**✅ Good example:**
+>
+> “Please CC @adam and @uly on this item as they need to review the changes.”
+
+---
+
+## 5. Collaborative effort goes a long way
 
 Inviting a colleague to your YakShaver recording brings fresh perspectives and clearer explanations, and because you must walk them through the workflow beforehand, the recording itself becomes a [refined v2](https://www.ssw.com.au/rules/email-send-a-v2/) with a stronger final result.
 
 If you're the one added to someone else’s yakshave, contribute meaningfully with helpful comments and extra context whenever you can.
 
-![](/tinacloud-two-people-yakshave.png)
+![](/YakShaver/Docs/two-people-yakshave-focus.png)
 
-**Figure: YakShaves work best when more than one person is involved**
+**Figure: Two people in the YakShave call - YakShaves work best when more than one person is involved**
 
-## After recording
+**Tip:** If possible, have another team member present to clarify requirements or add missing details during the recording.
 
-### 1. Move PBIs (if needed)
+---
 
-If the PBI wasn’t created in the correct project, use the “Move PBI” option to relocate it to the right project.
+## 6. Review the work item and react with 👍
 
-### 2. Review and like the Work Item
+YakShaver work items are AI-generated, so they may need a quick touch-up. Once yours is created, open it and check:
 
-Check the PBI title and content. If everything looks good, [react with a 👍 to show you’ve reviewed it](https://www.ssw.com.au/rules/react-to-reviewed-pbis).
+- **Title:** Is it clear and correct?
+- **Video:** Does it have sound?
 
-**Note:** You should also do this after checking Work Items created by others.
+Then react, so the team knows it has been reviewed:
 
-### 3. Loop in more people
+- 👍 **Looks good** - It's clear and ready to work on
+- 👎 **Needs changes** - Leave a quick comment saying why
 
-If someone needs to join the conversation, add "(looping @username)" at the top of the Work Item description.
+**❌ Bad example:**
+>
+> Leaving the work item without a reaction, so nobody knows whether it has been checked.
 
-### 4. Make scope changes visible
+**✅ Good example:**
+>
+> 👎 *“The title says ‘login page’, but the bug is on the reset password page.”*
 
-If the scope of a PBI changes after creation, such as adding new tasks or requirements, [make the change explicit by updating the Acceptance Criteria and leaving a comment explaining what changed](https://www.ssw.com.au/rules/scope-changes-to-pbis). This keeps everyone aligned and avoids confusion when new work was not visible in the original YakShaver recording.
+**Note:** Read more in [Do you review PBIs and react with 👍?](https://www.ssw.com.au/rules/react-to-reviewed-pbis)
+
+---
+
+
+## Common Mistakes to Avoid
+
+Avoid these common pitfalls to ensure YakShaver produces the best results:
+
+- **Being too vague:** Not stating what you want the AI to do.
+  - _example: “This needs fixing.” (What needs fixing? Where?)_
+- **Missing context:** Not mentioning which page, feature, or user role is affected.
+- **Skipping steps:** Not describing how to reproduce a bug or what the expected outcome is.
+- **Not mentioning key people:** Forgetting to CC or mention stakeholders who need to be involved.
+- **Recording in a noisy environment:** Background noise can make it hard for the AI to understand your intent.
+
+Take a moment to review your recording and make sure you’ve avoided these mistakes before submitting.
+
+---
+
+## Sample Video Script
+
+Here’s an example script for a YakShaver recording that follows best practices.
+
+This script clearly states the intent, provides context, details the bug, mentions key people, and demonstrates collaboration.
+
+```text
+Hi team, I’d like to create a new bug report for the login page on the project Northwind. 
+When users try to reset their password, no email is sent.  
+
+This is how it happened: I went to the login page and entered my email address. Then I clicked on ‘Forgot Password’ link
+
+After 5 minutes monitoring my email inbox I still haven't received my password reset email.  
+
+Please CC @adam and @uly as they need to review this.  
+```
+
+
+---
+
+## Quick Reference: Do’s and Don’ts
+
+Check these before recording to get the best YakShaver work items (and emails).
+
+### ✅ Do
+
+- Clearly state your intent
+- Give specific context (page, feature, etc.)
+- List steps to reproduce bugs
+- Mention/CC relevant team members
+- Ask for an email and name who it's for ("please send an email to Tino")
+- Record in a quiet environment
+- Collaborate with others when possible
+
+### ❌ Don't
+
+- Be vague or ambiguous
+- Assume the AI knows what you mean
+- Skip important details
+- Forget to involve stakeholders
+- Just mention email and expect one to be sent
+- Record with lots of background noise
+- Work in isolation if clarity is needed
