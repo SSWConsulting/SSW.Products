@@ -93,20 +93,6 @@ export function resolveRequestRoute(
 
     const product = pathProduct ?? queryProduct ?? cookieProduct ?? env.defaultProduct;
 
-    // A URL that already targets the internal tree (e.g. an og:image Next
-    // derives from the route path) must not be prefixed again.
-    if (isInternalPath(seg, productList)) {
-      const internalPath = `/${seg.join("/")}`;
-      const productToRemember = queryProduct ?? pathProduct;
-      if (isReset) {
-        return { locale, product, internalPath, forgetProduct: true };
-      }
-      if (productToRemember && productToRemember !== cookieProduct) {
-        return { locale, product, internalPath, rememberProduct: productToRemember };
-      }
-      return { locale, product, internalPath };
-    }
-
     // A product segment in the path is rewritten to its canonical spelling,
     // like the pre-[locale] middleware did (/tiger/docs → /en/Tiger/docs).
     const internalPath = pathProduct
@@ -134,21 +120,8 @@ function cleanRest(rest: string): string {
   return rest === "/" ? "" : rest.replace(/\/$/, "");
 }
 
-// True when the path already carries the /<locale>/<product> prefix the
-// internal route tree uses - e.g. an og:image URL Next derives from the route.
-// Serving it as-is instead of prefixing again keeps those URLs resolving.
-function isInternalPath(seg: string[], productList: ProductEntry[]): boolean {
-  return (
-    (seg[0] === "en" || seg[0] === "zh") &&
-    productList.some((p) => p.product === seg[1])
-  );
-}
-
 function buildPath(locale: Locale, product: string, rest: string, productList: ProductEntry[]): string {
   const seg = segments(rest);
-  if (isInternalPath(seg, productList)) {
-    return `/${seg.join("/")}`;
-  }
   if (productList.some((p) => p.product === seg[0])) {
     // rest already starts with the product name; just prefix locale
     const restPath = seg.length > 1 ? `/${seg.join("/")}` : `/${seg[0]}`;

@@ -124,12 +124,12 @@ describe("resolveRequestRoute preview-product memory (local/staging)", () => {
   });
 });
 
-describe("resolveRequestRoute internal-path pass-through", () => {
-  it("serves an already-internal og:image URL on a production host", () => {
+describe("resolveRequestRoute og:image rewrites", () => {
+  it("rewrites the public og:image path to the internal route", () => {
     expect(
       resolveRequestRoute({
         hostname: "yakshaver.ai",
-        pathname: "/en/YakShaver/blog/new-support-macos/opengraph-image",
+        pathname: "/blog/new-support-macos/opengraph-image",
         productList,
         env,
       })
@@ -140,37 +140,18 @@ describe("resolveRequestRoute internal-path pass-through", () => {
     });
   });
 
-  it("serves an already-internal zh URL on the .cn domain", () => {
+  it("serves the zh og:image on the .cn domain", () => {
     expect(
       resolveRequestRoute({
         hostname: "yakshaver.cn",
-        pathname: "/zh/YakShaver/blog/some-post/opengraph-image",
+        pathname: "/blog/new-support-macos/opengraph-image",
         productList,
         env,
       })
     ).toMatchObject({
       locale: "zh",
       product: "YakShaver",
-      internalPath: "/zh/YakShaver/blog/some-post/opengraph-image",
+      internalPath: "/zh/YakShaver/blog/new-support-macos/opengraph-image",
     });
-  });
-
-  it("does not double-prefix an internal path on a preview host", () => {
-    expect(
-      resolveRequestRoute({
-        hostname: "ssw-products-git-x.vercel.app",
-        pathname: "/en/YakShaver/blog/x/opengraph-image",
-        productList,
-        env,
-      })
-    ).toMatchObject({
-      internalPath: "/en/YakShaver/blog/x/opengraph-image",
-    });
-  });
-
-  it("does not treat /en/<non-product> as internal", () => {
-    expect(
-      resolveRequestRoute({ hostname: "yakshaver.ai", pathname: "/en/about", productList, env })
-    ).toMatchObject({ internalPath: "/en/YakShaver/en/about" });
   });
 });
