@@ -48,11 +48,11 @@ async function findDevImage(product: string, author?: string | null) {
 export default async function Image({
   params,
 }: {
-  params: Promise<{ product: string; slug: string }>;
+  params: Promise<{ locale: string; product: string; slug: string }>;
 }) {
-  const { product, slug } = await params;
+  const { locale, product, slug } = await params;
 
-  const res = await getBlogWithFallback({ product, slug }).catch(() => null);
+  const res = await getBlogWithFallback({ product, slug, locale }).catch(() => null);
   const blog = res?.data?.blogs;
 
   const devImage = await findDevImage(product, blog?.author);

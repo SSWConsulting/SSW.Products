@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
-import client from "../../../tina/__generated__/client";
+import client from "@tina/__generated__/client";
 import { getAllConnectionEdges } from "@utils/tina";
 import DocPost from "./[...slug]/page";
+import { staticParamsFromConnection } from "@utils/staticParams";
+
 interface DocsIndex {
-  params: Promise<{ product: string }>;
+  params: Promise<{ locale: string; product: string }>;
 }
 
 export async function generateMetadata({ params }: DocsIndex) {
@@ -24,17 +26,15 @@ export async function generateStaticParams() {
     (vars) => client.queries.docsConnection(vars),
     "docsConnection"
   );
-  return edges.map((post) => ({
-    product: post?.node?._sys.breadcrumbs[0],
-  }));
+  return staticParamsFromConnection(edges, () => ({}));
 }
 
 export default async function DocsIndex({ params }: DocsIndex) {
-  const { product } = await params;
+  const { locale, product } = await params;
   const defaultSlug = ["introduction"];
 
   try {
-    return <DocPost params={Promise.resolve({ product, slug: defaultSlug })} />;
+    return <DocPost params={Promise.resolve({ locale, product, slug: defaultSlug })} />;
   } catch (error) {
     console.error("Error rendering doc post:", error);
     return notFound();

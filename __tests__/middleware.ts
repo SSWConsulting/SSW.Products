@@ -35,7 +35,7 @@ describe("download redirect", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://sswtimepro.com/TimePro/download",
+      "https://sswtimepro.com/en/TimePro/download",
     );
   });
 
@@ -69,7 +69,7 @@ describe("download redirect", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://ssw-products-timepro.vercel.app/TimePro/download",
+      "https://ssw-products-timepro.vercel.app/en/TimePro/download",
     );
   });
 });

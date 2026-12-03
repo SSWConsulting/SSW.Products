@@ -1,17 +1,15 @@
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
-import { BlogSearchProvider } from "../../../components/providers/BlogSearchProvider";
-import BlogIndexClient from "../../../components/shared/BlogIndexClient";
-import client from "../../../tina/__generated__/client";
+import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
+import { BlogSearchProvider } from "@comps/providers/BlogSearchProvider";
+import BlogIndexClient from "@comps/shared/BlogIndexClient";
+import client from "@tina/__generated__/client";
 import { filterEdgesByTenant, getAllConnectionEdges } from "@utils/tina";
-import { getBlogsForProduct } from "../../../utils/fetchBlogs";
-import { getFeaturedBlogTitles } from "../../../utils/featuredBlogTitles";
-import { getLocale, getBlogIndexWithFallback } from "../../../utils/i18n";
+import { getBlogsForProduct } from "@utils/fetchBlogs";
+import { getFeaturedBlogTitles } from "@utils/featuredBlogTitles";
+import { getBlogIndexWithFallback } from "@utils/i18n";
+import { staticParamsFromConnection } from "@utils/staticParams";
+
 interface BlogIndex {
-  params: Promise<{ product: string }>;
+  params: Promise<{ locale: string; product: string }>;
 }
 
 export async function generateMetadata({ params }: BlogIndex) {
@@ -37,9 +35,7 @@ export async function generateStaticParams() {
     (vars) => client.queries.blogsConnection(vars),
     "blogsConnection"
   );
-  return edges.map((post) => ({
-    product: post?.node?._sys.breadcrumbs[0],
-  }));
+  return staticParamsFromConnection(edges, () => ({}));
 }
 
 const getCategories = async (product: string) => {
@@ -56,14 +52,12 @@ const getCategories = async (product: string) => {
 };
 
 export default async function BlogIndex({ params }: BlogIndex) {
-  const {product} = await params;
-  const locale = await getLocale();
-  
+  const { locale, product } = await params;
   const categories = await getCategories(product);
   const tinaData = await getBlogIndexWithFallback(product, locale);
   const queryClient = new QueryClient();
   await queryClient.prefetchInfiniteQuery({
-    queryKey: [`blogs${locale || 'en'}`],
+    queryKey: [`blogs${locale || "en"}`],
     // Leave the featured post out of the Latest list so it isn't shown twice
     queryFn: () =>
       getBlogsForProduct({
@@ -73,17 +67,16 @@ export default async function BlogIndex({ params }: BlogIndex) {
       }),
     initialPageParam: undefined,
   });
-
   const dehydratedState = dehydrate(queryClient, {});
   return (
     <div className="text-gray-100 flex flex-col">
-        <div className="flex flex-col min-h-screen">
-          <HydrationBoundary state={dehydratedState}>
-            <BlogSearchProvider categories={categories}>
-              <BlogIndexClient {...tinaData} product={product} locale={locale} />
-            </BlogSearchProvider>
-          </HydrationBoundary>
-        </div>
+      <div className="flex flex-col min-h-screen">
+        <HydrationBoundary state={dehydratedState}>
+          <BlogSearchProvider categories={categories}>
+            <BlogIndexClient {...tinaData} product={product} locale={locale} />
+          </BlogSearchProvider>
+        </HydrationBoundary>
+      </div>
     </div>
   );
 }

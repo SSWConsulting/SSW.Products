@@ -11,8 +11,8 @@ import { IoMdBook } from "react-icons/io";
 import { useTina } from "tinacms/dist/react";
 import { Components, TinaMarkdown } from "tinacms/dist/rich-text";
 import MarkdownLink from "@tina/tinamarkdownStyles/Link";
-import Container from "../../../components/Container";
-import { Button } from "../../../components/ui/button";
+import Container from "@comps/Container";
+import { Button } from "@comps/ui/button";
 
 const FALLBACK_SPEAKER_IMAGE = "/YakShaver/Icon/yak-icon-1.svg";
 

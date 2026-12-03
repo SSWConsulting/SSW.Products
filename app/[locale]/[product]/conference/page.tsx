@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import client from "../../../tina/__generated__/client";
-import { setPageMetadata } from "../../../utils/setPageMetaData";
+import client from "@tina/__generated__/client";
+import { setPageMetadata } from "@utils/setPageMetaData";
 import ConferenceClient from "./ConferenceClient";
 
 interface ConferencePageProps {
-  params: Promise<{ product: string }>;
+  params: Promise<{ locale: string; product: string }>;
 }
 
 // Each product's current conference lives at content/conference/<product>/index.mdx

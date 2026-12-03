@@ -2,14 +2,14 @@ import FooterServer from "@comps/shared/FooterServer";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
-import NavBarServer from "../../components/shared/NavBarServer";
-import { getFaviconHref } from "../../utils/favicon";
-import { getGoogleTagId } from "../../utils/getGoogleTagId";
-import { getHostname, getLocale } from "../../utils/i18n";
-import { getDomainForTenant } from "../../utils/tenancy";
-import "../globals.css";
+import NavBarServer from "@comps/shared/NavBarServer";
+import { getFaviconHref } from "@utils/favicon";
+import { getGoogleTagId } from "@utils/getGoogleTagId";
+import { getDomainForTenant } from "@utils/tenancy";
+import "@app/globals.css";
 import QueryProvider from "@comps/providers/QueryProvider";
 import HostnameProvider from "@comps/providers/HostnameProvider";
+import LocaleProvider from "@comps/providers/LocaleProvider";
 
 const inter = Inter({
   weight: ["400", "600", "700"],
@@ -19,7 +19,7 @@ const inter = Inter({
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ product: string }>;
+  params: Promise<{ locale: string; product: string }>;
 }): Promise<Metadata> {
   const { product } = await params;
   const domain = getDomainForTenant(product);
@@ -46,16 +46,19 @@ export default async function RootLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ product: string }>;
+  params: Promise<{ locale: string; product: string }>;
 }) {
-  
-  const { product } = await params;
+  const { locale, product } = await params;
   const googleTagId = getGoogleTagId(product);
-  const locale = await getLocale();
   const htmlLang = locale === "zh" ? "zh-CN" : "en";
   const skipLinkLabel = locale === "zh" ? "跳到主要内容" : "Skip to main content";
-  // Strip any port so this matches window.location.hostname after hydration.
-  const hostname = (await getHostname()).split(":")[0];
+  // This layout must stay static (no headers()/getLocale()) so every tenant
+  // page can be CDN-cached, so the hostname can't come from the request. The
+  // product's canonical domain is a static stand-in: contextual links built
+  // from it (/zh-prefixed in Chinese) resolve to the right page on every host,
+  // including the .cn mirror, because middleware rewrites them. Only the
+  // visible URL differs - on .cn, internal links keep their /zh prefix.
+  const hostname = getDomainForTenant(product) ?? "";
 
   return (
     // data-scroll-behavior tells next's router to suppress the smooth scroll
@@ -119,10 +122,11 @@ export default async function RootLayout({
           {skipLinkLabel}
         </a>
         <HostnameProvider hostname={hostname}>
+          <LocaleProvider locale={locale}>
           <QueryProvider>
             {/* The clip wraps the nav too, so a block's glow can rise behind it */}
             <div className="overflow-clip grow">
-              <NavBarServer product={product} locale={locale} />
+              <NavBarServer product={product} locale={locale} hostname={hostname} />
               <main
                 id="main-content"
                 tabIndex={-1}
@@ -133,6 +137,7 @@ export default async function RootLayout({
             </div>
           </QueryProvider>
           <FooterServer product={product} locale={locale} />
+          </LocaleProvider>
         </HostnameProvider>
       </body>
     </html>

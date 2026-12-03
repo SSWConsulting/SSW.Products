@@ -3,11 +3,6 @@ import { notFound } from "next/navigation";
 import client from "../tina/__generated__/client";
 import NotFoundError from '@/errors/not-found';
 
-export async function getLocale(): Promise<string> {
-  const headersList = await headers();
-  return headersList.get('x-language') || 'en';
-}
-
 // Mirrors the header precedence used in middleware.ts so server components can resolve
 // the same hostname the rewrite logic saw. Needed because the .cn domains serve Chinese
 // content on unprefixed paths, which is only distinguishable by host.
