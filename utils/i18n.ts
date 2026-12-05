@@ -43,7 +43,8 @@ export async function getPageWithFallback({
   revalidate?: number,
   branch?: string
 }) {
-      const revalidateOptions = revalidate? {next: { revalidate }} : {}
+      // Cache Tina queries on the live site only: in `pnpm dev` the cache would hide content edits until a restart
+      const revalidateOptions = revalidate && process.env.NODE_ENV === "production" ? {next: { revalidate }} : {}
       const options = {
         fetchOptions: {
           headers: {
@@ -140,7 +141,7 @@ export async function getBlogWithFallback({product, slug, locale = 'en', revalid
   try {
     let relativePath: string;
 
-    const revalidateOptions = revalidate? {next: { revalidate }} : {}
+    const revalidateOptions = revalidate && process.env.NODE_ENV === "production" ? {next: { revalidate }} : {}
     const branchOptions = branch? { headers: { "x-branch": branch } } : {}
     const fetchOptions = branch || revalidate? { fetchOptions: {...branchOptions, ...revalidateOptions}} : {}
 
