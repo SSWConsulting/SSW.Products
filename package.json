@@ -42,7 +42,7 @@
     "react-responsive-modal": "^6.4.2",
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
-    "sass": "^1.88.0",
+    "sass": "^1.108.2",
     "shiki": "^3.22.0",
     "sitemap": "^8.0.0",
     "stream": "^0.0.3",
