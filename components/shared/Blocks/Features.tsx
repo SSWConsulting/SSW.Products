@@ -40,19 +40,12 @@ export type FeatureItem = {
 };
 
 // Tina passes only { children } to these, so they're typed that way rather than
-// as HTML props. span is a custom element, so its props are declared here.
-export const featureComponents: Components<{
-  span: { children?: React.ReactNode };
-}> = {
+// as HTML props
+export const featureComponents: Components<object> = {
   p: (props) => (
     <p className="mb-4 text-white  leading-relaxed text-base">
       {props?.children}
     </p>
-  ),
-  span: (props) => (
-    <span className="mb-4 text-white  leading-relaxed text-base">
-      {props.children}
-    </span>
   ),
   a: (props) => Link(props),
 };
