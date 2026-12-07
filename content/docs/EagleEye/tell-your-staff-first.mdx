@@ -3,7 +3,7 @@ seo:
   title: SSW EagleEye - Tell your staff first
   description: >-
     EagleEye reads the work email of your staff. Tell them in writing before
-    the first scan. The steps and a sample notice.
+    the first scan. The steps, the laws behind them, and a sample notice.
 title: Tell your staff first
 date: '2026-12-07T00:00:00.000Z'
 ---
@@ -14,7 +14,7 @@ Do these steps **before you install EagleEye**, and before you add anyone to the
 
 <OutlineBox
   content={<>
-    ⚠️ This is not legal advice. The rules depend on where your staff work. If you are not sure, ask your legal adviser.
+    ⚠️ This is not legal advice. It sums up the laws linked below, as they stood in November 2026. The rules depend on where your staff work. If you are not sure, ask your legal adviser.
   </>}
 />
 
@@ -23,44 +23,62 @@ Do these steps **before you install EagleEye**, and before you add anyone to the
 1. Pick the smallest group that does the job. EagleEye scans every member of the group, including members of groups nested inside it.
 2. Remember that everyone in the group can sign in and see the reports about everyone else.
 
-## Step 2 - Tell them in writing
+## Step 2 - Write a policy and tell your staff
 
-Send a notice to every person in the group, and keep a record of who got it and when. An email is fine.
+1. Write a short email monitoring policy that says what is monitored, why, and who can see the results.
+2. Send every person in the group a written notice, with the policy attached. An email is fine.
+3. Keep a record of who got it and when.
 
-Copy this sample and fill in the parts in brackets.
+In New South Wales you need both the notice and the policy. Without them, the monitoring counts as covert surveillance, which is an offence ([Workplace Surveillance Act 2005](https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-2005-047), sections 10, 12 and 19).
 
-> **Subject: Email monitoring from [start date]**
->
-> From [start date], [company] will use software called EagleEye to read work email.
->
-> **What:** every email in your work mailbox, sent and received, in every folder, including email with people outside [company]. [GitHub issues, pull requests and comments too.]
->
-> **How:** every night, an AI service that [company] runs in its own Azure account tags each email. We keep the sender, subject, date, recipients, tag and a short quote. We do not keep the full email.
->
-> **Why:** [reason].
->
-> **Who can see it:** [who]. Reports show results for each person by name.
->
-> **How long:** this is ongoing.
->
-> Private emails in your work mailbox are read too, so please use a personal account for private email.
->
-> Questions? Contact [name].
+Copy this sample notice and fill in the parts in brackets.
+
+<OutlineBox
+  content={<>
+    **Subject: Email monitoring from [start date]**
+
+    From [start date], [company] will use software called EagleEye to read work email.
+
+    **What:** every email in your work mailbox, sent and received, in every folder, including email with people outside [company]. [GitHub issues, pull requests and comments too.]
+
+    **How:** every night, an AI service that [company] runs in its own Azure account tags each email. We keep the sender, subject, date, recipients, tag and a short quote. We do not keep the full email.
+
+    **Why:** [reason].
+
+    **Who can see it:** [who]. Reports show results for each person by name.
+
+    **How long:** this is ongoing.
+
+    Private emails in your work mailbox are read too, so please use a personal account for private email.
+
+    Our email monitoring policy is attached. Questions? Contact [name].
+  </>}
+/>
 
 ## Step 3 - Wait 14 days
 
-Wait at least 14 days after the notice before the first scan. New South Wales and the ACT require this, unless a person agrees to a shorter time.
+Wait at least 14 days after the notice before the first scan. In New South Wales a person can agree to a shorter time.
 
-Outside Australia the rules differ. In the EU, the UK, California and China you may also need a written privacy assessment before you start. In Europe you may need to talk to a works council first.
+| Where your staff work | What the law asks for | Source |
+| --- | --- | --- |
+| New South Wales | Written notice 14 days ahead, and a policy | [Workplace Surveillance Act 2005](https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-2005-047), sections 10 and 12 |
+| Australian Capital Territory | Written notice 14 days ahead, and consultation with staff | [Workplace Privacy Act 2011](https://www.legislation.act.gov.au/a/2011-4/), sections 13 and 14 |
+| European Union | Tell staff first, and usually a written data protection impact assessment | [GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679), articles 13 and 35 |
+| Germany | The works council must agree | [Works Constitution Act, section 87](https://www.gesetze-im-internet.de/betrvg/__87.html) |
+| United Kingdom | Tell staff first, and a written data protection impact assessment | [ICO, Monitoring workers](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/employment/monitoring-workers/data-protection-and-monitoring-workers/) |
+| California (larger businesses) | A written risk assessment | [CCPA regulations](https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf), section 7150 |
+| China | Tell staff first, a legal basis such as consent, and an impact assessment | [Personal Information Protection Law](https://digichina.stanford.edu/work/translation-personal-information-protection-law-of-the-peoples-republic-of-china-effective-nov-1-2021/), articles 13, 17 and 55 |
+
+If your staff work somewhere else, ask your legal adviser before you start.
 
 ## Step 4 - Keep the notice current
 
-* Give each new starter the notice before their first day.
+* Give each new starter the notice and policy before their first day.
 * Tell staff again before you change what is scanned, for example before you connect GitHub.
 * Don't run a manual scan over dates before your start date.
 
 ## Good to know
 
-* Don't use EagleEye results as the only reason to decide someone's pay, promotion or discipline.
-* Your customers and suppliers appear in the results too. Say in your privacy policy that incoming email is analysed by software.
-* EagleEye keeps its results until you delete them. There is no automatic clean-up yet.
+* **Don't let EagleEye decide about a person.** Don't use its results as the only reason for a decision about someone's pay, promotion or discipline ([GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679), article 22).
+* **Your customers are in the data too.** Their email to your staff is scanned. Say in your privacy policy that incoming email is analysed by software ([Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text), Schedule 1, principle 5).
+* **Results are kept until you delete them.** EagleEye has no automatic clean-up yet, so say so in your policy.
