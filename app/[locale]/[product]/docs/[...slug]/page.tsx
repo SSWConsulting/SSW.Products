@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: DocPostMetadataProps) {
   const { locale, product, slug } = await params;
   try {
     const docs = await getDocPost({ product, slug: slug.join("/"), locale });
-    return setPageMetadata(docs?.docs?.seo, product, "Docs");
+    return setPageMetadata(docs?.docs?.seo, product, "Docs", docs?.docs?.title);
   } catch (error) {
     if (error instanceof NotFoundError) {
       return {};

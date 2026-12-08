@@ -1,23 +1,37 @@
 import type { Metadata } from "next";
 
+// "EagleEye - Pricing", or "EagleEye Docs - Getting Started" for a docs/blog area.
+// A title that already leads with the product name is used as is, so it doesn't
+// read "EagleEye - EagleEye – ...".
+export function pageTitle(
+  seoTitle?: string | null,
+  product?: string,
+  pageArea?: string
+): string | undefined {
+  if (!product) return seoTitle ?? undefined;
+  const prefix = [product, pageArea].filter(Boolean).join(" ");
+  if (!seoTitle) return prefix;
+  if (seoTitle === product || seoTitle.startsWith(`${product} `)) return seoTitle;
+  return `${prefix} - ${seoTitle}`;
+}
+
+// fallbackTitle covers docs and posts saved without SEO fields
 export async function setPageMetadata(
   seo: any,
   product?: string,
   pageArea?: string,
-  fallbackImage?: string
+  fallbackTitle?: string
 ): Promise<Metadata> {
+  const title = seo?.title || fallbackTitle;
   return {
-    title: product ? `${product} ${pageArea ? ` ${pageArea}` : ''} - ${seo?.title}` : seo?.title,
+    title: pageTitle(title, product, pageArea),
     description: seo?.description,
     openGraph: {
       siteName: product,
       type: pageArea === "Blog" ? "article" : "website",
-      title: seo?.openGraphTitle || seo?.title || "",
+      title: seo?.openGraphTitle || title || "",
       description: seo?.openGraphDescription || seo?.description || "",
-      images:
-        seo?.openGraphImage ||
-        fallbackImage ||
-        `/default-images/${product}-og.png`,
+      images: seo?.openGraphImage || `/default-images/${product}-og.png`,
     },
     twitter: {
       card: "summary_large_image",

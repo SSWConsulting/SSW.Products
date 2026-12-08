@@ -26,7 +26,12 @@ export async function generateMetadata({ params }: BlogPostProps) {
       return null;
     }
 
-    const metadata = await setPageMetadata(res?.data?.blogs?.seo, product, "Blog");
+    const metadata = await setPageMetadata(
+      res.data.blogs.seo,
+      product,
+      "Blog",
+      res.data.blogs.title
+    );
 
     // Without an explicit Open Graph image in the CMS, use the generated
     // opengraph-image route (banner + author photo). Point at its public path:
