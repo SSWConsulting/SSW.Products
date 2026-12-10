@@ -1,0 +1,101 @@
+---
+seo:
+  title: SSW EagleEye - Tell your staff first
+  description: >-
+    EagleEye reads the work email of your staff. Tell them in writing before
+    the first scan. The steps, the laws behind them, and a sample notice.
+title: Tell your staff first
+date: '2026-12-07T00:00:00.000Z'
+---
+
+EagleEye reads the work email of everyone in the group you pick, and reports on each person by name. In many places the law treats this as workplace monitoring, and says you must tell your staff before it starts.
+
+Do these steps **before you install EagleEye**, and before you add anyone to the group later.
+
+<OutlineBox
+  content={<>
+    ⚠️ This is not legal advice. It sums up the laws linked below, as they stood in December 2026. The rules depend on where your staff work. If you are not sure, ask your legal adviser.
+  </>}
+/>
+
+## Step 1 - Check the rules where your staff work
+
+The steps on this page cover what the law asks for in most of Australia, New Zealand, the United States and Canada. These places ask for more.
+
+| If your staff work in | Also do this | Source |
+| --- | --- | --- |
+| Australian Capital Territory | Consult your staff before you start | [Workplace Privacy Act 2011](https://www.legislation.act.gov.au/a/2011-4/), section 13 |
+| EU countries, Norway, Iceland, Liechtenstein, and the United Kingdom | Write a data protection impact assessment before you start | [GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679), article 35, and [ICO, Monitoring workers](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/employment/monitoring-workers/data-protection-and-monitoring-workers/) |
+| Germany | Get your works council's agreement. Other EU countries with works councils may have similar rules | [Works Constitution Act, section 87](https://www.gesetze-im-internet.de/betrvg/__87.html) |
+| China | Have a legal basis such as consent, and write an impact assessment | [Personal Information Protection Law](https://digichina.stanford.edu/work/translation-personal-information-protection-law-of-the-peoples-republic-of-china-effective-nov-1-2021/), articles 13 and 55 |
+| Quebec | Write a privacy impact assessment, and keep profiling features off by default | [Private Sector Privacy Act](https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1), sections 3.3 and 8.1 |
+| California (larger businesses) | Write a risk assessment | [CCPA regulations](https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf), section 7150 |
+
+If your staff work in another country, ask your legal adviser before you start.
+
+## Step 2 - Pick who is scanned
+
+1. Pick the smallest group that does the job. EagleEye scans every member of the group, including members of groups nested inside it.
+2. Remember that everyone in the group can sign in and see the reports about everyone else.
+
+## Step 3 - Write a policy and tell your staff
+
+1. Write a short email monitoring policy that says what is monitored, why, and who can see the results.
+2. Put the policy where staff can always find it, such as your intranet.
+3. Send every person in the group a written notice, with the policy attached. An email is fine.
+4. Ask each person to reply that they have read it, and keep the replies.
+
+In New South Wales you need both the notice and the policy. Without them, the monitoring counts as covert surveillance, which is an offence ([Workplace Surveillance Act 2005](https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-2005-047), sections 10, 12 and 19).
+
+Copy this sample notice and fill in the parts in brackets.
+
+<OutlineBox
+  content={<>
+    **Subject: Email monitoring from [start date]**
+
+    From [start date], [company] will use software called EagleEye to read work email.
+
+    **What:** every email in your work mailbox, sent and received, in every folder, including email with people outside [company]. [GitHub issues, pull requests and comments too.]
+
+    **How:** every night, an AI service that [company] runs in its own Azure account tags each email. We keep the sender, subject, date, recipients, tag and a short quote. We do not keep the full email.
+
+    **Why:** [reason].
+
+    **Who can see it:** [who]. Reports show results for each person by name.
+
+    **How long:** this is ongoing.
+
+    Private emails in your work mailbox are read too, so please use a personal account for private email.
+
+    Our email monitoring policy is attached. Please reply to confirm you have read this. Questions? Contact [name].
+  </>}
+/>
+
+## Step 4 - Wait 14 days
+
+Wait at least 14 days after the notice before the first scan. New South Wales and the ACT ask for this, and no other law on this page asks for longer. In New South Wales a person can agree to a shorter time.
+
+## Step 5 - Keep the notice current
+
+* Give each new starter the notice and policy before their first day.
+* Send the notice again every year.
+* Tell staff again before you change what is scanned, for example before you connect GitHub.
+* Don't run a manual scan over dates before your start date.
+
+## Good to know
+
+* **Don't let EagleEye decide about a person.** Don't use its results as the only reason for a decision about someone's pay, promotion or discipline ([GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679), article 22).
+* **Your customers are in the data too.** Their email to your staff is scanned. If the Australian Privacy Act applies to you (most businesses with turnover over $3 million), say in your privacy policy that incoming email is analysed by software ([Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text), Schedule 1, principle 5).
+* **Results are kept until you delete them.** EagleEye has no automatic clean-up yet, so say so in your policy.
+
+## Laws we checked
+
+As they stood in December 2026.
+
+* **Australia:** [Workplace Surveillance Act 2005 (NSW)](https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-2005-047), sections 10, 12 and 19. [Workplace Privacy Act 2011 (ACT)](https://www.legislation.act.gov.au/a/2011-4/), sections 13 and 14. [Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text). Victoria has [proposed a law](https://www.vic.gov.au/workplace-surveillance) but not passed one. The other states have no law on email monitoring.
+* **New Zealand:** [Privacy Act 2020](https://www.legislation.govt.nz/act/public/2020/0031/latest/whole.html), section 22, principles 1, 3 and 4.
+* **United Kingdom:** [ICO, Monitoring workers](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/employment/monitoring-workers/data-protection-and-monitoring-workers/).
+* **European Union:** [GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679), articles 13, 22 and 35. Germany: [Works Constitution Act, section 87](https://www.gesetze-im-internet.de/betrvg/__87.html).
+* **United States:** California [CCPA regulations](https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf), section 7150. New York [Civil Rights Law, section 52-c](https://www.nysenate.gov/legislation/laws/CVR/52-C*2). Connecticut [General Statutes, section 31-48d](https://www.cga.ct.gov/current/pub/chap_557.htm#sec_31-48d). Delaware [Code, title 19, section 705](https://delcode.delaware.gov/title19/c007/sc01/index.html). Maine [Revised Statutes, title 26, section 620-A](https://legislature.maine.gov/legis/statutes/26/title26sec620-A.html).
+* **Canada:** Ontario [Employment Standards Act 2000](https://www.ontario.ca/laws/statute/00e41), section 41.1.1. Quebec [Private Sector Privacy Act](https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1), sections 3.3, 8 and 8.1. Alberta [Personal Information Protection Act](https://kings-printer.alberta.ca/documents/Acts/P06P5.pdf), section 15. British Columbia [Personal Information Protection Act](https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/03063_01), section 13.
+* **China:** [Personal Information Protection Law](https://digichina.stanford.edu/work/translation-personal-information-protection-law-of-the-peoples-republic-of-china-effective-nov-1-2021/), articles 13, 17 and 55.
