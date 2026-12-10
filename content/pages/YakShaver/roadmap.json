@@ -35,6 +35,10 @@
       "title": "In Progress",
       "items": [
         {
+          "title": "YakShaver Live - Talk to YakShaver in Your Teams Meetings",
+          "description": "We're building YakShaver Live, which joins your Microsoft Teams meeting as a participant. Describe a bug or feature out loud and it drafts the work item, with the meeting video and a screenshot, then files it once you approve."
+        },
+        {
           "title": "Support for Zendesk and Jira Integration",
           "description": "We are expanding integration capabilities beyond GitHub and Azure DevOps to include Zendesk and Jira, enabling teams to maintain their existing workflows. "
         },
