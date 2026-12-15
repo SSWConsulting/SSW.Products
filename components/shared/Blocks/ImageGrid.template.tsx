@@ -37,7 +37,7 @@ export const ImageGridTemplate: Template = {
           type: "string",
           label: "SVG Download URL",
           name: "svgDownloadUrl",
-          description: "Optional custom download link for SVG. If provided, takes priority over the SVG file from Media Manager",
+          description: "Optional custom download link for SVG. Takes priority over the SVG file from Media Manager. Must start with https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/ - other links don't download",
         },
         {
           type: "image",
@@ -49,7 +49,7 @@ export const ImageGridTemplate: Template = {
           type: "string",
           label: "PNG Download URL",
           name: "pngDownloadUrl",
-          description: "Optional custom download link for PNG. If set, opens in new tab instead of downloading directly",
+          description: "Optional custom download link for PNG. Takes priority over the PNG file from Media Manager. Must start with https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/ - other links don't download",
         },
         {
           type: "string",
