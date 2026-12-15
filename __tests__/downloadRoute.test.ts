@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 import { GET } from "../app/api/download/route";
 
 const SSW_FILE =
-  "https://raw.githubusercontent.com/SSWConsulting/SSW.Website/main/public/logo.svg";
+  "https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/public/logo.svg";
 
 function download(url: string) {
   return GET(
@@ -35,10 +35,13 @@ describe("/api/download", () => {
 
   it.each([
     "https://raw.githubusercontent.com/someone-else/repo/main/file.exe",
-    "https://github.com/someone-else/repo/releases/download/v1/YakShaver-latest-Setup.exe",
-    "https://objects.githubusercontent.com/anything",
-    "https://example.com/SSWConsulting/file.svg",
-    "http://raw.githubusercontent.com/SSWConsulting/SSW.Website/main/logo.svg",
+    // A fork PR's file, served under our repo's path
+    "https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/pull/2821/head/probe.py",
+    "https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/../../pull/2821/head/probe.py",
+    "https://raw.githubusercontent.com/SSWConsulting/SSW.Rules/refs/heads/main/file.svg",
+    "https://github.com/SSWConsulting/SSW.YakShaver.Desktop/releases/latest/download/YakShaver-latest-Setup.exe",
+    "https://example.com/SSWConsulting/SSW.Website/refs/heads/main/file.svg",
+    "http://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/logo.svg",
   ])("refuses %s without fetching it", async (url) => {
     const response = await download(url);
     expect(response.status).toBe(400);
@@ -48,6 +51,14 @@ describe("/api/download", () => {
   it("names the file from its path, not a #fragment", async () => {
     const response = await download(`${SSW_FILE}#/YakShaver-latest-Setup.exe`);
     expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="logo.svg"');
+  });
+
+  it("keeps a non-ASCII name percent-encoded, so the header stays valid", async () => {
+    const response = await download(SSW_FILE.replace("logo.svg", "中文.png"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Disposition")).toBe(
+      'attachment; filename="%E4%B8%AD%E6%96%87.png"',
+    );
   });
 
   it("refuses files over the size limit", async () => {

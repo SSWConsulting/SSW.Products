@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Only SSW's own GitHub files. Checking the host alone isn't enough: anyone can
-// host files on these hosts, and the route would serve them from our domains.
-const ALLOWED_HOSTS = new Set(['raw.githubusercontent.com', 'github.com']);
-const ALLOWED_OWNER = '/SSWConsulting/';
+// Only the branch our content links to. A wider check would serve outsiders'
+// files from our domains: GitHub serves a fork PR's files under the parent
+// repo's path (refs/pull/N/head/...). The URL parser resolves ".." before this
+// runs, and a port or credentials in the URL break the prefix match.
+const ALLOWED_PREFIX =
+  'https://raw.githubusercontent.com/SSWConsulting/SSW.Website/refs/heads/main/';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
-
-const isAllowed = (url: URL) =>
-  url.protocol === 'https:' &&
-  ALLOWED_HOSTS.has(url.hostname) &&
-  url.pathname.startsWith(ALLOWED_OWNER);
 
 // Read the body up to MAX_BYTES, so a large file can't fill the function's memory.
 async function readCapped(response: Response): Promise<Uint8Array<ArrayBuffer> | null> {
@@ -55,18 +52,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid URL parameter' }, { status: 400 });
   }
 
-  if (!isAllowed(parsedUrl)) {
+  if (!parsedUrl.href.startsWith(ALLOWED_PREFIX)) {
     return NextResponse.json({ error: 'URL not allowed' }, { status: 400 });
   }
 
   // From the path that's fetched, so a ?query or #fragment can't pick the name.
-  let lastSegment = parsedUrl.pathname.split('/').pop() || '';
-  try {
-    lastSegment = decodeURIComponent(lastSegment);
-  } catch {
-    // Keep the encoded name.
-  }
-  const filename = lastSegment.replace(/["\\\r\n]/g, '') || 'download';
+  // Left percent-encoded: the URL parser has already encoded quotes and
+  // non-ASCII, which a header can't carry.
+  const filename = parsedUrl.pathname.split('/').pop() || 'download';
 
   try {
     const response = await fetch(parsedUrl, { signal: AbortSignal.timeout(TIMEOUT_MS) });
