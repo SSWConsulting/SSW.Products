@@ -5,10 +5,9 @@ on:
   push:
     branches:
       - main
-env:
-    ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-    ALGOLIA_WRITE_API_KEY: ${{ secrets.ALGOLIA_WRITE_API_KEY }}
-    NEXT_PUBLIC_PRODUCT_LIST: ${{ vars.NEXT_PUBLIC_PRODUCT_LIST }}
+
+permissions:
+  contents: read
 
 jobs:
   rebuild-indices:
@@ -16,20 +15,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: '.nvmrc'
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 9.6.0
 
       - name: Install dependencies
         run: pnpm install
 
+      # The write key goes to this step only, so dependency install scripts
+      # never see it.
       - name: Rebuild search indices
+        env:
+          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
+          ALGOLIA_WRITE_API_KEY: ${{ secrets.ALGOLIA_WRITE_API_KEY }}
+          NEXT_PUBLIC_PRODUCT_LIST: ${{ vars.NEXT_PUBLIC_PRODUCT_LIST }}
         run: pnpm rebuild-search-indices

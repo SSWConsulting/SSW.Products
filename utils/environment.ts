@@ -1,4 +1,6 @@
-const PRODUCTION_HOSTS = new Set(['yakshaver.ai', 'yakshaver.cn', 'www.yakshaver.cn', 'yakshaver.com.cn', 'www.yakshaver.com.cn']);
+import { CHINESE_HOSTS } from '@utils/hosts';
+
+const PRODUCTION_HOSTS = new Set(['yakshaver.ai', ...CHINESE_HOSTS]);
 
 export const isProductionEnvironment = (): boolean => 
   typeof window !== 'undefined' && PRODUCTION_HOSTS.has(window.location.hostname);
