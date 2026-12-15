@@ -42,6 +42,17 @@ function ensureDirectoryExists(filePath) {
   }
 }
 
+// A merged PR can commit a symlink. Following one would send the file it points
+// at (e.g. .git/config, which holds the push token) to Azure OpenAI and into the
+// translation PR, or overwrite it. Refuse any path that is or goes through one.
+function assertNoSymlink(filePath) {
+  const stat = fs.lstatSync(filePath, { throwIfNoEntry: false });
+  const checked = stat ? filePath : path.dirname(filePath);
+  if (stat?.isSymbolicLink() || fs.realpathSync(checked) !== path.resolve(checked)) {
+    throw new Error(`Refusing to follow a symlink: ${filePath}`);
+  }
+}
+
 async function translateContent(content, translationPrompt, client, azure, deploymentName) {
   const userPrompt = translationPrompt.user.replace('{content}', content);
   
@@ -149,6 +160,7 @@ function remapInternalPaths(content, translationMapping) {
 
 async function processFile(filePath, config, client, deploymentName) {
   try {
+    assertNoSymlink(filePath);
     const content = fs.readFileSync(filePath, 'utf8');
     const { translationPrompt, translationMapping, azure } = config;
     
@@ -164,6 +176,7 @@ async function processFile(filePath, config, client, deploymentName) {
     validateStructure(translatedContent, targetPath, content);
 
     ensureDirectoryExists(targetPath);
+    assertNoSymlink(targetPath);
     fs.writeFileSync(targetPath, translatedContent, 'utf8');
     console.log(`Translated: ${filePath} -> ${targetPath}`);
 

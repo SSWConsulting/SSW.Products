@@ -28,12 +28,16 @@
 # misc
 .DS_Store
 *.pem
+*.key
+credentials.json
 
 # debug
 npm-debug.log*
 
-# local env files
-.env*.local
+# local env files - only the examples are committed
+.env
+.env.*
+!.env*.example
 
 # vercel
 .vercel
@@ -43,7 +47,6 @@ npm-debug.log*
 next-env.d.ts
 
 node_modules
-.env
 
 # Claude Code personal settings
 .claude/settings.local.json

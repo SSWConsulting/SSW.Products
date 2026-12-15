@@ -3,9 +3,9 @@
 import { usePathname } from 'next/navigation';
 import { useHostname } from '@comps/providers/HostnameProvider';
 import { usePageLocale } from '@comps/providers/LocaleProvider';
+import { isChineseHost } from '@utils/hosts';
 
 const isExternalOrAnchor = (href: string) => href.startsWith('http') || href.startsWith('#');
-const isChineseDomain = (hostname: string) => hostname.endsWith('.cn');
 const isChineseContext = (pathname: string) => pathname.startsWith('/zh/') || pathname === '/zh';
 const LOCALE_SEGMENTS = ['en', 'zh'];
 
@@ -46,7 +46,7 @@ export const getContextualHref = (
   hostname: string,
   locale?: 'en' | 'zh'
 ): string => {
-  if (isExternalOrAnchor(href) || isChineseDomain(hostname)) return href;
+  if (isExternalOrAnchor(href) || isChineseHost(hostname)) return href;
   const isZh = locale === 'zh' || (locale === undefined && isChineseContext(publicPathname));
   if (isZh) return href.startsWith('/zh/') ? href : `/zh${href}`;
   return href;
@@ -89,7 +89,7 @@ export const getContextualLocale = (
   hostname: string,
   locale?: 'en' | 'zh'
 ): 'en' | 'zh' =>
-  locale ?? (isChineseDomain(hostname) || isChineseContext(publicPathname) ? 'zh' : 'en');
+  locale ?? (isChineseHost(hostname) || isChineseContext(publicPathname) ? 'zh' : 'en');
 
 /** Client-side counterpart, sourcing locale, host and path the way useContextualLink does. */
 export const useContextualLocale = (hostnameOverride?: string): 'en' | 'zh' => {

@@ -17,3 +17,13 @@ updates:
     rebase-strategy: auto
     ignore:
       - dependency-name: "yup"
+
+  # Keeps the commit SHAs that pin our workflow actions up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - 'Type: Dependencies'
+    commit-message:
+      prefix: "⬆️ Actions"
