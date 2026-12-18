@@ -8,6 +8,16 @@ Multi-tenant Next.js + TinaCMS site. One codebase serves YakShaver, EagleEye, Ti
 
 Wait on a PR's checks with the PR monitor (`mcp__ccd_pr__set_monitor`, then `get_status`), not a `sleep` loop — the sandbox blocks `sleep` chained into `gh pr checks`.
 
+## Pull Requests
+
+When creating a pull request, read `.github/pull_request_template.md` and use it as the PR body. `gh pr create --body` bypasses the template, so fill it in yourself:
+
+1. Keep every heading and bold label, in the template's order.
+2. Follow each `INSTRUCTIONS` comment, then replace it with your answer.
+3. Report only evidence and reviews that actually happened. Where something wasn't verified, say so.
+
+The body is ready when every section has an answer and no HTML comments remain.
+
 ## Navigation
 
 - **Content** lives in `content/pages/<Tenant>/`, with `zh/` beside it for the Chinese locale. A change for one tenant leaves the other three alone — decide which ones it belongs to.
