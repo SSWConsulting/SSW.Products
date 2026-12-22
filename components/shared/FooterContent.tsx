@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useContextualLink } from "@utils/contextualLink";
+import { useEffect, useState } from "react";
 import {
   FaDiscord,
   FaFacebook,
@@ -35,6 +36,21 @@ const iconMap: { [key: string]: { svg: JSX.Element; linkText: string } } = {
 
 export default function FooterContent({ results, hasPrivacyPolicy, locale }: FooterClientProps) {
   const contextualHref = useContextualLink();
+
+  // The ICP filing number depends on the host, which is not observable during
+  // SSR. Reading `window` during render made the server and client HTML differ
+  // on every Chinese page (React #418), so resolve it after hydration instead.
+  const [icpFiling, setIcpFiling] = useState<string | null>(null);
+  useEffect(() => {
+    const hostname = window.location.hostname;
+
+    if (locale === "zh" || hostname === "yakshaver.cn" || hostname === "www.yakshaver.cn") {
+      setIcpFiling("浙ICP备20009588号-6");
+    } else if (hostname === "yakshaver.com.cn" || hostname === "www.yakshaver.com.cn") {
+      setIcpFiling("浙ICP备20009588号-7");
+    }
+  }, [locale]);
+
   if (!results?.footer) {
     return <p>Tina connection broken</p>;
   }
@@ -44,17 +60,6 @@ export default function FooterContent({ results, hasPrivacyPolicy, locale }: Foo
   const dynamicYear = new Date().getFullYear();
   const poweredByTinaBanner = results?.footer?.poweredByTinaBanner;
 
-
-  let icpFiling: string | null = null;
-  if (typeof window !== "undefined") {
-    const hostname = window.location.hostname;
-
-    if (locale === "zh" || hostname === "yakshaver.cn" || hostname === "www.yakshaver.cn") {
-      icpFiling = "浙ICP备20009588号-6";
-    } else if (hostname === "yakshaver.com.cn" || hostname === "www.yakshaver.com.cn") {
-      icpFiling = "浙ICP备20009588号-7";
-    }
-  }
 
   return (
     <footer

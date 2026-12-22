@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useContextualLink } from "@utils/contextualLink";
+import { useContextualLink, usePublicPathname } from "@utils/contextualLink";
 
 import {
   NavigationBarLeftNavItemStringItem as NavItem,
@@ -28,7 +28,6 @@ import { SubGroupContent, SubGroupTrigger } from "@comps/NavBar/SubGroup";
 import { Button } from "@comps/ui/button";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import ExternalLinkIcon from "@comps/NavBar/ExternalLinkIcon";
 import { BookingButton } from "./Blocks/BookingButton";
 import LanguageToggle from "./LanguageToggle";
@@ -86,7 +85,15 @@ function NavBarClientContent({
   const { isOpen } = useMenuContext();
   const headerRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const pathname = usePathname();
+  // The public path, so the comparison below matches both during prerender
+  // (where usePathname returns the internal /<locale>/<product>/... path)
+  // and in the browser (where it returns the visible URL).
+  const pathname = usePublicPathname();
+
+  // The .cn domains serve Chinese pages on bare paths while contextual hrefs
+  // carry the /zh prefix, so compare both sides with the prefix stripped.
+  const stripZhPrefix = (p: string) =>
+    p === "/zh" ? "/" : p.startsWith("/zh/") ? p.slice(3) : p;
 
   // Collect all group sub-item hrefs so regular items don't falsely activate
   const groupSubHrefs = items
@@ -95,11 +102,17 @@ function NavBarClientContent({
 
   const isLinkActive = (href: string, excludeGroupOverlap = false) => {
     if (href.startsWith("http") || href.startsWith("#")) return false;
-    const resolved = contextualHref(href);
-    if (pathname === resolved) return true;
-    if (pathname.startsWith(resolved + "/")) {
-      return !excludeGroupOverlap ||
-        !groupSubHrefs.some((h) => h !== resolved && pathname.startsWith(h));
+    const resolved = stripZhPrefix(contextualHref(href));
+    const current = stripZhPrefix(pathname);
+    if (current === resolved) return true;
+    if (current.startsWith(resolved + "/")) {
+      return (
+        !excludeGroupOverlap ||
+        !groupSubHrefs.some((h) => {
+          const stripped = stripZhPrefix(h);
+          return stripped !== resolved && current.startsWith(stripped);
+        })
+      );
     }
     return false;
   };

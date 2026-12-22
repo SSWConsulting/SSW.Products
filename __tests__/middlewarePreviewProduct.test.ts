@@ -35,14 +35,14 @@ describe("preview product switch", () => {
   it("serves the default product on a bare path with no cookie", () => {
     const response = middleware(previewRequest("/docs"));
 
-    expect(rewrittenPath(response)).toBe("/YakShaver/docs");
+    expect(rewrittenPath(response)).toBe("/en/YakShaver/docs");
     expect(previewCookie(response)).toBeUndefined();
   });
 
   it("rewrites to the ?product= product and remembers it in a cookie", () => {
     const response = middleware(previewRequest("/?product=Tiger"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/");
+    expect(rewrittenPath(response)).toBe("/en/Tiger");
     expect(previewCookie(response)).toMatchObject({
       value: "Tiger",
       path: "/",
@@ -54,48 +54,49 @@ describe("preview product switch", () => {
   it("matches ?product= case-insensitively", () => {
     const response = middleware(previewRequest("/docs?product=tiger"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
+    expect(rewrittenPath(response)).toBe("/en/Tiger/docs");
     expect(previewCookie(response)?.value).toBe("Tiger");
   });
 
   it("uses the cookie's product for bare paths", () => {
     const response = middleware(previewRequest("/docs", "Tiger"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
+    expect(rewrittenPath(response)).toBe("/en/Tiger/docs");
   });
 
   it("keeps the language prefix handling with the cookie's product", () => {
     const response = middleware(previewRequest("/zh/docs", "Tiger"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
-    expect(response.headers.get("x-language")).toBe("zh");
+    expect(rewrittenPath(response)).toBe("/zh/Tiger/docs");
+    // locale lives in the internal path now, not the x-language header
+    expect(response.headers.get("x-language")).toBeNull();
   });
 
   it("lets a product path segment override the cookie and remembers it", () => {
     const response = middleware(previewRequest("/EagleEye/docs", "Tiger"));
 
-    expect(rewrittenPath(response)).toBe("/EagleEye/docs");
+    expect(rewrittenPath(response)).toBe("/en/EagleEye/docs");
     expect(previewCookie(response)?.value).toBe("EagleEye");
   });
 
   it("matches a product path segment case-insensitively", () => {
     const response = middleware(previewRequest("/tiger/docs"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
+    expect(rewrittenPath(response)).toBe("/en/Tiger/docs");
     expect(previewCookie(response)?.value).toBe("Tiger");
   });
 
   it("ignores an unknown ?product= value", () => {
     const response = middleware(previewRequest("/docs?product=Nope", "Tiger"));
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
+    expect(rewrittenPath(response)).toBe("/en/Tiger/docs");
     expect(previewCookie(response)).toBeUndefined();
   });
 
   it("ignores an unknown cookie value", () => {
     const response = middleware(previewRequest("/docs", "../../admin"));
 
-    expect(rewrittenPath(response)).toBe("/YakShaver/docs");
+    expect(rewrittenPath(response)).toBe("/en/YakShaver/docs");
   });
 
   it.each(["/?product=", "/?product=default", "/?product=Default"])(
@@ -103,7 +104,7 @@ describe("preview product switch", () => {
     (path) => {
       const response = middleware(previewRequest(path, "Tiger"));
 
-      expect(rewrittenPath(response)).toBe("/YakShaver/");
+      expect(rewrittenPath(response)).toBe("/en/YakShaver");
       expect(previewCookie(response)).toMatchObject({ value: "", path: "/" });
       expect(response.headers.get("set-cookie")).toMatch(
         /preview-product=;.*Expires=Thu, 01 Jan 1970/,
@@ -118,7 +119,7 @@ describe("preview product switch", () => {
       }),
     );
 
-    expect(rewrittenPath(response)).toBe("/Tiger/docs");
+    expect(rewrittenPath(response)).toBe("/en/Tiger/docs");
     expect(previewCookie(response)).toMatchObject({
       value: "Tiger",
       secure: false,
@@ -142,7 +143,7 @@ describe("preview product switch on production hosts", () => {
       }),
     );
 
-    expect(rewrittenPath(response)).toBe("/YakShaver/docs");
+    expect(rewrittenPath(response)).toBe("/en/YakShaver/docs");
     expect(previewCookie(response)).toBeUndefined();
     expect(response.headers.get("set-cookie")).toBeNull();
   });
@@ -157,7 +158,7 @@ describe("preview product switch on production hosts", () => {
       }),
     );
 
-    expect(rewrittenPath(response)).toBe("/Tiger/");
+    expect(rewrittenPath(response)).toBe("/en/Tiger");
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

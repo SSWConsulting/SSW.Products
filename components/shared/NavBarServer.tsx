@@ -1,18 +1,23 @@
 import { NavGroup } from "@/types/nav-group";
 import { NavigationBarLeftNavItemStringItem as NavItem } from "@tina/__generated__/types";
 import { withAssetVersion } from "@utils/assetVersion";
-import { getHostname, getNavigationBarWithFallback } from "@utils/i18n";
+import { getNavigationBarWithFallback } from "@utils/i18n";
 import NavBarClient from "./NavBarClient";
 
 interface NavBarServerProps {
   product: string;
   locale?: string;
+  /**
+   * The tenant's canonical domain, threaded from the layout. This component
+   * renders inside the static [locale]/[product] tree, so it must not read
+   * headers() - that would drag every tenant page back into dynamic
+   * rendering (see app/[locale]/[product]/layout.tsx).
+   */
+  hostname?: string;
 }
 
-export default async function NavBarServer({ product, locale }: NavBarServerProps) {
+export default async function NavBarServer({ product, locale, hostname }: NavBarServerProps) {
   const result = await getNavigationBarWithFallback(product, locale);
-  // Strip any port so this matches window.location.hostname after hydration.
-  const hostname = (await getHostname()).split(":")[0];
 
   if (!result?.data) {
     return null;
@@ -86,7 +91,7 @@ export default async function NavBarServer({ product, locale }: NavBarServerProp
       buttons={buttons}
       items={items}
       currentLocale={locale || 'en'}
-      hostname={hostname}
+      hostname={hostname ?? ""}
       showLanguageToggle={showLanguageToggle ?? false}
     />
   );
