@@ -6,12 +6,20 @@ import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import stripMarkdown from "strip-markdown";
 import { unified } from "unified";
+import { assertNoSymlink } from "../.github/scripts/assert-no-symlink";
 import { Product } from "../src/types/product-list";
 
 const getDocFileNames = async (globPattern: string) => {
   // Translations live in a zh/ folder beside the English docs and are indexed
   // per-locale elsewhere, so they must not pollute the English index.
-  const fileNames = await fg(globPattern, { ignore: ["**/zh/**"] });
+  const fileNames = await fg(globPattern, {
+    ignore: ["**/zh/**"],
+    // The index is public, so a symlink must never pull in a file from
+    // elsewhere, such as /proc/self/environ with the Algolia write key.
+    followSymbolicLinks: false,
+  });
+  // The option above doesn't cover a symlink in the pattern's own base folder.
+  fileNames.forEach(assertNoSymlink);
   return fileNames;
 };
 

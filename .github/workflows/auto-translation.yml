@@ -33,7 +33,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # Keep the push token out of .git/config; only the push step gets it.
+          persist-credentials: false
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
@@ -52,7 +53,9 @@ jobs:
           # package.json. Running `npm install` over a pnpm-installed tree
           # fails on pnpm's symlink layout with "Cannot read properties of
           # null (reading 'name')".
-          pnpm install --frozen-lockfile
+          # None of them need install scripts, so don't run any in a job that
+          # can push.
+          pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Detect Changes
         env:
@@ -100,6 +103,8 @@ jobs:
           git add content/
           if ! git diff --staged --quiet; then
             git commit -m "🤖 Auto Translation: Chinese content for PR #${{ env.PR_NUMBER }}"
+            # Lets git ask gh for GITHUB_TOKEN, without writing it to disk.
+            gh auth setup-git
             git push origin "$BRANCH_NAME"
 
             REPO=${{ github.repository }} \
