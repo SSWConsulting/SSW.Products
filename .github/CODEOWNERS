@@ -1,0 +1,4 @@
+# CI workflows, their scripts and Claude Code settings run with repo secrets
+# and write access, so a change to them needs an owner's review.
+/.github/ @hveraus @tiagov8
+/.claude/ @hveraus @tiagov8

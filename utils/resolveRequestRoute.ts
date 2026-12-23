@@ -1,4 +1,5 @@
 import type { Locale } from "@utils/localeFromBreadcrumbs";
+import { isChineseHost, isPreviewHost } from "@utils/hosts";
 
 export interface ProductEntry { product: string; domain: string; }
 export interface ResolveInput {
@@ -11,14 +12,6 @@ export interface ResolveInput {
 }
 export interface ResolvedRoute { locale: Locale; product: string; internalPath: string; }
 
-function isChineseDomain(hostname: string): boolean {
-  return (
-    hostname === "yakshaver.cn" ||
-    hostname.endsWith(".yakshaver.cn") ||
-    hostname === "yakshaver.com.cn" ||
-    hostname.endsWith(".yakshaver.com.cn")
-  );
-}
 function splitLocaleFromPath(pathname: string): { locale: Locale; rest: string } {
   if (pathname === "/zh" || pathname.startsWith("/zh/")) {
     return { locale: "zh", rest: pathname.slice(3) || "" };
@@ -64,10 +57,7 @@ export function resolveRequestRoute(
 ): (ResolvedRoute & PreviewProductMemory) | null {
   const { hostname, pathname, productList, env } = input;
   if (!hostname) return null;
-  const isLocal = hostname.includes("localhost") || hostname.includes("127.0.0.1");
-  const isStaging = hostname.includes("vercel.app");
-
-  if (!isLocal && !isStaging && isChineseDomain(hostname)) {
+  if (isChineseHost(hostname)) {
     const { rest } = splitLocaleFromPath(pathname);
     return {
       locale: "zh",
@@ -78,7 +68,7 @@ export function resolveRequestRoute(
   const { locale, rest } = splitLocaleFromPath(pathname);
   const seg = segments(rest);
 
-  if (isLocal || isStaging) {
+  if (isPreviewHost(hostname)) {
     const pathProduct = findProduct(seg[0], productList);
 
     // ?product= (empty) or ?product=default forgets the remembered product.

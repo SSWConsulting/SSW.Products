@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { assertNoSymlink } = require('./assert-no-symlink');
 
 const OPERATIONS = {
   REMOVED: 'removed',
@@ -35,6 +36,8 @@ function processOperation(operation, translationMapping) {
     case OPERATIONS.REMOVED: {
       const chineseFilePath = getChineseFilePath(filename, translationMapping);
       if (chineseFilePath && fs.existsSync(chineseFilePath)) {
+        // unlink removes a symlink itself, so only the folder has to be real.
+        assertNoSymlink(path.dirname(chineseFilePath));
         fs.unlinkSync(chineseFilePath);
         console.log(`Deleted: ${chineseFilePath}`);
         return true;
@@ -47,6 +50,8 @@ function processOperation(operation, translationMapping) {
       const newPath = getChineseFilePath(filename, translationMapping);
       
       if (oldPath && newPath && fs.existsSync(oldPath)) {
+        assertNoSymlink(oldPath);
+        assertNoSymlink(newPath);
         ensureDirectoryExists(newPath);
         fs.renameSync(oldPath, newPath);
         console.log(`Renamed: ${oldPath} -> ${newPath}`);
@@ -60,6 +65,8 @@ function processOperation(operation, translationMapping) {
       const targetPath = getChineseFilePath(filename, translationMapping);
       
       if (sourcePath && targetPath && fs.existsSync(sourcePath)) {
+        assertNoSymlink(sourcePath);
+        assertNoSymlink(targetPath);
         ensureDirectoryExists(targetPath);
         fs.copyFileSync(sourcePath, targetPath);
         console.log(`Copied: ${sourcePath} -> ${targetPath}`);
@@ -102,6 +109,8 @@ async function handleFileOperations() {
     throw error;
   }
 }
+
+module.exports = { processOperation };
 
 if (require.main === module) {
   handleFileOperations().catch(() => process.exit(1));

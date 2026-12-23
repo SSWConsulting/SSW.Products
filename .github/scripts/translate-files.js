@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { AzureOpenAI } = require('openai');
+const { assertNoSymlink } = require('./assert-no-symlink');
 
 function loadConfig() {
   const config = JSON.parse(fs.readFileSync('.github/translation-config.json', 'utf8'));
@@ -149,6 +150,7 @@ function remapInternalPaths(content, translationMapping) {
 
 async function processFile(filePath, config, client, deploymentName) {
   try {
+    assertNoSymlink(filePath);
     const content = fs.readFileSync(filePath, 'utf8');
     const { translationPrompt, translationMapping, azure } = config;
     
@@ -164,6 +166,7 @@ async function processFile(filePath, config, client, deploymentName) {
     validateStructure(translatedContent, targetPath, content);
 
     ensureDirectoryExists(targetPath);
+    assertNoSymlink(targetPath);
     fs.writeFileSync(targetPath, translatedContent, 'utf8');
     console.log(`Translated: ${filePath} -> ${targetPath}`);
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestRoute, type ProductEntry } from "@utils/resolveRequestRoute";
+import { requestHost } from "@utils/hosts";
 
 function createYakShaverDownloadRedirect(
   targetProduct: string | null | undefined,
@@ -39,7 +40,7 @@ export const PREVIEW_PRODUCT_COOKIE = "preview-product";
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
 
 export function middleware(request: NextRequest) {
-  const hostname = request.headers.get("x-original-host") || request.headers.get("host");
+  const hostname = requestHost(request.headers);
   const { pathname } = request.nextUrl;
 
   // Bypass rewriting for these paths.

@@ -133,6 +133,17 @@ describe("preview product switch on production hosts", () => {
     process.env.DEFAULT_PRODUCT = "YakShaver";
   });
 
+  it("ignores an x-original-host that claims to be a preview host", () => {
+    const response = middleware(
+      new NextRequest("https://yakshaver.ai/docs?product=Tiger", {
+        headers: { host: "yakshaver.ai", "x-original-host": "localhost" },
+      }),
+    );
+
+    expect(rewrittenPath(response)).toBe("/en/YakShaver/docs");
+    expect(previewCookie(response)).toBeUndefined();
+  });
+
   it("ignores ?product= and the cookie and serves the host's product", () => {
     const response = middleware(
       new NextRequest("https://yakshaver.ai/docs?product=Tiger", {
