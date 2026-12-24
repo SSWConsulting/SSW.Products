@@ -1,0 +1,59 @@
+---
+seo:
+  title: Email report - SSW EagleEye
+  description: >-
+    See who is mentioned in emails, who sends and receives the most, and which
+    tags those emails have, in the EagleEye Portal.
+title: Email report
+date: '2026-12-24T00:00:00.000Z'
+---
+
+The Email report shows who is mentioned in emails, who sends and receives the most, and which tags those emails have. It is part of the EagleEye Portal, so there is nothing to set up. Open **Reports** → **Email**.
+
+![](/EagleEye/Features/Email-Report.png)
+**Figure: The Email report opens on the people mentioned in the last month**
+
+## The 3 tabs
+
+| Tab | It counts |
+| --- | --- |
+| **Mentions** | People that an [AI with mentions tag](./tags-ai-mention) found in an email |
+| **Sent** | Emails each colleague sent |
+| **Received** | Emails each colleague received |
+
+Each tab starts with 4 numbers. The arrow next to a number compares it with the same number of days before.
+
+## Find what someone's emails are about
+
+People are on the left and tags are on the right. They filter each other:
+
+* Click a person to see only their tags
+* Click a tag to see only the people with emails for that tag
+* Click it again, or click **Reset**, to go back
+
+![](/EagleEye/Features/Email-Report-Person.png)
+**Figure: One person selected, so the numbers and the tags are only about them**
+
+## Internal and external
+
+The **Internal** / **External** filter means something different on each tab:
+
+| Tab | Internal | External |
+| --- | --- | --- |
+| **Mentions** | The person mentioned is a colleague | The person mentioned is from outside your company |
+| **Sent** | The email went only to colleagues | The email went to at least 1 person outside your company |
+| **Received** | A colleague sent the email | Someone outside your company sent the email |
+
+**Mentions** opens on **Internal**. The other 2 tabs open on **All**.
+
+If a colleague shows up as external, check your [internal email domains](./update-internal-email-domains). The next scan corrects the counts.
+
+## When new emails show up
+
+EagleEye updates the report at the end of each scan, so yesterday's emails show up after the daily scan. To see them sooner, run a manual scan.
+
+If the report says **No counts before that**, EagleEye is still counting your older emails. It counts the newest days first and continues with each scan.
+
+## Who can see it
+
+Everyone who can sign in to your EagleEye Portal can see this report. It shows names, tags and counts. It never shows the subject or the text of an email.
