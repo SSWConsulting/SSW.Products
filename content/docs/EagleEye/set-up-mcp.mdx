@@ -3,19 +3,19 @@ seo:
   title: Set up MCP - SSW EagleEye
   description: >-
     Set up the EagleEye MCP server once per install, so people can ask Claude
-    about your reports: limit the API to EagleEye users, give the API a custom
-    domain, register a client for Claude, and turn MCP on.
+    or Codex about your reports: limit the API to EagleEye users, give the API
+    a custom domain, register a client for Claude and Codex, and turn MCP on.
 title: Set up MCP
 date: '2026-11-26T00:00:00.000Z'
 ---
 
-An admin does this once per install, so people can ask Claude about your EagleEye reports. For what MCP does and how each person connects, see [AI assistants (MCP)](/docs/mcp).
+An admin does this once per install, so people can ask Claude or Codex about your EagleEye reports. For what MCP does and how each person connects, see [AI assistants (MCP)](/docs/mcp).
 
 ## Before you start
 
 You need:
 
-* **A domain verified in your Microsoft Entra tenant** for the API, e.g., `api.northwind.com`. Claude sends the MCP server URL to Entra when it signs in, and Entra accepts it only on a verified domain. The default `*.azurecontainerapps.io` address is not one. Check your verified domains under **Domain names** in the Microsoft Entra admin center
+* **A domain verified in your Microsoft Entra tenant** for the API, e.g., `api.northwind.com`. Claude and Codex send the MCP server URL to Entra when they sign in, and Entra accepts it only on a verified domain. The default `*.azurecontainerapps.io` address is not one. Check your verified domains under **Domain names** in the Microsoft Entra admin center
 * Someone who can edit app registrations and enterprise applications in Microsoft Entra ID, and grant admin consent
 * Access to the EagleEye **Managed Resource Group** in the Azure portal (e.g., `mrg-ssw-eagleeye-xxxxxx`)
 
@@ -64,9 +64,9 @@ The URL must match the MCP server URL exactly: same path, no trailing slash.
 
 ⚠️ Do not remove `api://<api-client-id>`. The Portal signs in with it.
 
-## Step 4 - Register a client for Claude
+## Step 4 - Register a client for Claude and Codex
 
-Claude Code and the Claude app sign in with an app registration of your own. It is a public client, so it has no secret to create or rotate.
+Claude Code, the Claude app and Codex sign in with an app registration of your own. It is a public client, so it has no secret to create or rotate.
 
 1. Open **App registrations** → **New registration**
 2. Name it `SSW.EagleEye.Mcp`, keep **Single tenant**, and click **Register**
@@ -75,15 +75,30 @@ Claude Code and the Claude app sign in with an app registration of your own. It 
    * `http://localhost/callback` - for Claude Code. Entra ignores the port on `localhost`, so this also covers the port in the Claude Code command
    * `https://claude.ai/api/mcp/auth_callback` - for the Claude app
    * `https://claude.com/api/mcp/auth_callback` - for the Claude app
+   * `http://127.0.0.1/callback/<callback-id>` - for Codex. Entra ignores the port on `127.0.0.1` too. Get the callback ID as in [The Codex callback ID](#the-codex-callback-id). If the box refuses the URI, open **Manifest**, add it under `publicClient.redirectUris`, and click **Save**
 5. Under the **Settings** tab, turn on **Allow public client flows**, and click **Save**
 6. Open **API permissions** → **Add a permission** → **APIs my organization uses**, search for **SSW.EagleEye.Api**, select it, tick `access_as_user`, and click **Add permissions**
 7. Click **Grant admin consent**
 
 ⚠️ Add the redirect URIs under **Mobile and desktop applications**, not **Web**. Under **Web**, sign-in fails with `AADSTS7000218`.
 
+If you set up MCP before EagleEye supported Codex, add only the Codex redirect URI in item 4.
+
+### The Codex callback ID
+
+Codex adds a callback ID, made from your MCP server URL, to the end of its redirect URI. Each MCP server URL has its own ID. To work it out, run this in a bash or zsh terminal (e.g., macOS, Linux, or WSL on Windows), with your MCP server URL:
+
+```bash
+printf '%s' "https://api.northwind.com/mcp" | openssl dgst -sha256 -binary | head -c 9 | base64 | tr '+/' '-_' | tr -d '='
+```
+
+Codex cleans up the URL before it makes the ID: the host in lowercase, no `:443`, and a `/` after a bare host. Type the URL in that form, or the ID is wrong and sign-in fails with `AADSTS50011`.
+
+Or let Codex print the whole URI. Run `codex mcp add eagleeye --url <your MCP server URL> --oauth-client-id <the client ID from item 3>`. It prints the URI as `OAuth callback URL:`, then opens the browser. That first sign-in fails, because the URI is not on the app registration yet. Add the URI, then run `codex mcp login eagleeye` to sign in, or `codex mcp remove eagleeye` to remove the test server.
+
 ## Step 5 - Show the URL and client ID in Settings
 
-With both set, and the URL on your custom domain, the Settings card shows the MCP server URL, the sign-in client ID and a Claude Code command with both filled in, once MCP is on in Step 6.
+With both set, and the URL on your custom domain, the Settings card shows the MCP server URL, the sign-in client ID, and the connect commands with both filled in, once MCP is on in Step 6.
 
 1. In the Azure portal, open the **Managed Resource Group**, then the Portal container app (e.g., `ca-nextjs-xxxxxx`) → **Containers** → **Edit and deploy**, and select the container
 2. Under **Environment variables**, add:
@@ -98,7 +113,7 @@ Marketplace updates keep `MCP_CLIENT_ID`, and set `MCP_SERVER_URL` from the API'
 Do this last. EagleEye has no admin role yet, so anyone who can open **Settings** can turn MCP on or off.
 
 1. In the EagleEye Portal, go to **Settings**
-2. In **AI assistants (MCP)**, turn on **Allow MCP access**. The card now shows the MCP server URL, the sign-in client ID and the Claude Code command. If it says setup is not finished, it names what is missing, e.g., the client ID, or a URL still on the default `*.azurecontainerapps.io` address: check [Step 5](#step-5-show-the-url-and-client-id-in-settings)
+2. In **AI assistants (MCP)**, turn on **Allow MCP access**. The card now shows the MCP server URL, the sign-in client ID, and the connect commands. If it says setup is not finished, it names what is missing, e.g., the client ID, or a URL still on the default `*.azurecontainerapps.io` address: check [Step 5](#step-5-show-the-url-and-client-id-in-settings)
 3. Connect yourself as in [AI assistants (MCP)](/docs/mcp), and ask one question to check it works
 4. Send your users the link to [AI assistants (MCP)](/docs/mcp)
 
@@ -108,9 +123,9 @@ Do this last. EagleEye has no admin role yet, so anyone who can open **Settings*
 | --- | --- | --- |
 | `AADSTS50105` | The user is not assigned to **SSW.EagleEye.Api** | Assign them, or a group they are in, as in [Step 1](#step-1-limit-the-api-to-eagleeye-users) |
 | `AADSTS9010010` | The MCP server URL is not on the API's `identifierUris` | Do [Step 3](#step-3-add-the-mcp-server-url-to-the-api) |
-| `AADSTS65001`, or a consent prompt | Admin consent was not granted | Grant admin consent in [Step 4](#step-4-register-a-client-for-claude) |
-| `AADSTS50011` | Claude's redirect URI is not on **SSW.EagleEye.Mcp** | Add the exact URI from the error, as in [Step 4](#step-4-register-a-client-for-claude) |
-| `AADSTS7000218` | A Claude redirect URI is under **Web** | Move it to **Mobile and desktop applications** |
+| `AADSTS65001`, or a consent prompt | Admin consent was not granted | Grant admin consent in [Step 4](#step-4-register-a-client-for-claude-and-codex) |
+| `AADSTS50011` | The app's redirect URI is not on **SSW.EagleEye.Mcp** | Add the exact URI from the error, as in [Step 4](#step-4-register-a-client-for-claude-and-codex). For Codex, add the `OAuth callback URL` that the Codex command printed, with no port. Then run `codex mcp login eagleeye` |
+| `AADSTS7000218` | A Claude or Codex redirect URI is under **Web** | Move it to **Mobile and desktop applications** |
 
 ## Stop access
 
