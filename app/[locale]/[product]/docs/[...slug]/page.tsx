@@ -63,7 +63,8 @@ export default async function DocPost({ params }: DocPostProps) {
         {...documentData}
         lastUpdated={
           // The doc renders without waiting for GitHub; the line streams in.
-          <Suspense fallback={null}>
+          // The key stops React warning about a server element with no key.
+          <Suspense key="last-updated" fallback={null}>
             <GitHubMetadata path={documentData.pageData.docs.id} className="text-sm text-gray-300" />
           </Suspense>
         }
