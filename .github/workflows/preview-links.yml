@@ -40,11 +40,19 @@ jobs:
             exit 0
           fi
 
-          # The products are the folders in content/pages at the deployed
-          # commit: YakShaver, Tiger, ... and any product the PR adds. Keep
-          # plain names only, because they become part of the sed pattern below.
-          products=$(gh api "repos/$REPO/contents/content/pages?ref=$SHA" \
-            --jq '[.[] | select(.type == "dir" and (.name | test("^[A-Za-z0-9_-]+$"))) | .name] | join("|")')
+          # The products are the folders in content/pages: YakShaver, Tiger, ...
+          # Keep plain names only, because they become part of the sed pattern
+          # below. $1 picks the commit, e.g. "?ref=$SHA".
+          product_folders() {
+            gh api "repos/$REPO/contents/content/pages$1" \
+              --jq '.[] | select(.type == "dir" and (.name | test("^[A-Za-z0-9_-]+$"))) | .name'
+          }
+          # At the deployed commit, so a product the PR adds gets a link too.
+          products=$(product_folders "?ref=$SHA" | paste -sd '|' -)
+          # A product that isn't on main yet only opens once it is in
+          # NEXT_PUBLIC_PRODUCT_LIST on Vercel; until then the link opens the
+          # default product, so the comment says so.
+          products_on_main=$(product_folders "")
           changed=$(gh api --paginate "repos/$REPO/pulls/$pr/files" --jq '.[].filename')
           touched=$(echo "$changed" \
             | sed -nE "s#^(content/[^/]+|public)/($products)/.*#\2#p" \
@@ -61,7 +69,11 @@ jobs:
             echo "This PR changes the products below. Each link opens the preview on that product, and the links inside it stay on it."
             echo
             for product in $touched; do
-              echo "- **$product**: $preview_url/?product=$product"
+              note=""
+              if ! grep -qxF "$product" <<< "$products_on_main"; then
+                note=" (new product: add it to \`NEXT_PUBLIC_PRODUCT_LIST\` on Vercel first, or this link opens the default product)"
+              fi
+              echo "- **$product**: $preview_url/?product=$product$note"
             done
             echo
             echo "To go back to the default product, open $preview_url/?product=default"
