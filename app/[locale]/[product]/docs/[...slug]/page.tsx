@@ -6,6 +6,7 @@ import { docSlugFromBreadcrumbs } from "@utils/docPath";
 import { getAllConnectionEdges } from "@utils/tina";
 import { setPageMetadata } from "@utils/setPageMetaData";
 import DocPostClient from "./DocPostClient";
+import GitHubMetadata from "@utils/githubMetadata";
 import getDocPageData from "@utils/pages/getDocPageData";
 import ClientFallbackPage from "@app/client-fallback-page";
 import NotFoundError from "@/errors/not-found";
@@ -56,7 +57,14 @@ export default async function DocPost({ params }: DocPostProps) {
   const slug = slugSegments.join("/");
   try {
     const documentData = await getDocPageData({ product, slug, locale });
-    return <DocPostClient {...documentData} />;
+    return (
+      <DocPostClient
+        {...documentData}
+        lastUpdated={
+          <GitHubMetadata path={documentData.pageData.docs.id} className="text-sm text-gray-300" />
+        }
+      />
+    );
   } catch (error) {
     if (error instanceof NotFoundError) {
       // The doc may just have been filed into a folder since this URL was

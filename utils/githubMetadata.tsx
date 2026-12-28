@@ -1,123 +1,80 @@
-"use client";
-
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { FaHistory } from "react-icons/fa";
 import { LINK_CLASSES } from "@tina/tinamarkdownStyles/linkClasses";
 import { formatDate } from "./formatDate";
 import { getRelativeTime } from "./timeUtils";
 
-export interface GitHubCommit {
-  sha: string;
-  commit: {
-    author: {
-      name: string;
-      email: string;
-      date: string;
-    };
-    committer: {
-      name: string;
-      email: string;
-      date: string;
-    };
-    message: string;
-  };
-  author: {
-    login: string;
-    avatar_url: string;
-  } | null;
-  committer: {
-    login: string;
-    avatar_url: string;
-  } | null;
+const REPO = "SSWConsulting/SSW.Products";
+// Matches the docs page's revalidate, so the line is as fresh as the page.
+const REVALIDATE_SECONDS = 3600;
+
+interface GitHubCommit {
+  commit: { author: { name: string; date: string } };
 }
 
-export interface GitHubMetadataProps {
-  /** GitHub repository owner (e.g., 'tinacms') */
-  owner?: string;
-  /** GitHub repository name (e.g., 'tina.io') */
-  repo?: string;
-  /** Optional path to a specific file in the repository */
-  path?: string;
-  /** Additional CSS classes to apply to the component */
-  className?: string;
-}
-
-export interface GitHubMetadataResponse {
-  latestCommit: GitHubCommit;
-  firstCommit: GitHubCommit | null;
-  historyUrl: string;
-}
-
-async function fetchGitHubMetadata(
-  owner: string,
-  repo: string,
-  path?: string
-): Promise<GitHubMetadataResponse> {
-  const params = new URLSearchParams({
-    owner,
-    repo,
+// Commits that touched `path`, newest first. Fetched while the docs page
+// renders, so only the paths of real docs ever reach GitHub.
+async function fetchCommits(path: string, perPage: number): Promise<GitHubCommit[]> {
+  const params = new URLSearchParams({ path, per_page: String(perPage) });
+  const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${params}`, {
+    headers: {
+      Accept: "application/vnd.github.v3+json",
+      "User-Agent": "SSW.Products-Docs/1.0",
+      ...(process.env.GITHUB_STAR_TOKEN && {
+        Authorization: `Bearer ${process.env.GITHUB_STAR_TOKEN}`,
+      }),
+    },
+    next: { revalidate: REVALIDATE_SECONDS },
   });
-
-  if (path) {
-    params.append("path", path);
-  }
-
-  const response = await fetch(`/api/github-metadata?${params.toString()}`);
-
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+    throw new Error(`GitHub API error: ${response.status}`);
   }
-
   return response.json();
 }
 
-export default function GitHubMetadata({
-  owner = "SSWConsulting",
-  repo = "SSW.Products",
-  path,
-  className = "",
-}: GitHubMetadataProps) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["github-metadata", owner, repo, path],
-    queryFn: () => fetchGitHubMetadata(owner, repo, path),
-    enabled: !!owner && !!repo,
-  });
+interface GitHubMetadataProps {
+  /** The file's path in the repo, e.g. a Tina doc's id */
+  path: string;
+  className?: string;
+}
 
-  if (isLoading) {
-    return <div className={`${className}`}>Loading last updated info...</div>;
+/** "Last updated by …" line with a link to the file's history on GitHub. */
+export default async function GitHubMetadata({ path, className = "" }: GitHubMetadataProps) {
+  let latestCommit: GitHubCommit | undefined;
+  let firstCommit: GitHubCommit | undefined;
+  try {
+    // The oldest of the last 100 commits stands in for the file's creation.
+    const [latest, history] = await Promise.all([
+      fetchCommits(path, 1),
+      fetchCommits(path, 100),
+    ]);
+    latestCommit = latest[0];
+    firstCommit = history.at(-1);
+  } catch (error) {
+    console.error("Error fetching GitHub metadata:", error);
   }
 
-  if (error || !data) {
-    return (
-      <div className={`${className}`}>Unable to load last updated info</div>
-    );
+  if (!latestCommit) {
+    return null;
   }
 
-  const { latestCommit, firstCommit, historyUrl } = data;
   const lastUpdatedDate = latestCommit.commit.author.date;
-  const lastUpdateInRelativeTime = getRelativeTime(lastUpdatedDate);
-  const lastUpdateInAbsoluteTime = formatDate(lastUpdatedDate);
   const createdDate = firstCommit?.commit.author.date;
-  const createdTime = createdDate ? formatDate(createdDate) : null;
-
-  const tooltipContent = createdTime
-    ? `Created ${createdTime}\nLast updated ${lastUpdateInAbsoluteTime}`
-    : `Last updated ${lastUpdateInAbsoluteTime}`;
+  const tooltipContent = createdDate
+    ? `Created ${formatDate(createdDate)}\nLast updated ${formatDate(lastUpdatedDate)}`
+    : `Last updated ${formatDate(lastUpdatedDate)}`;
 
   return (
-    <div className={`${className}`}>
+    <div className={className}>
       <div className="flex md:flex-row flex-col md:items-center gap-2">
         <span>
           Last updated by{" "}
-          <span className="font-bold text-white">
-            {latestCommit.commit.author.name}
-          </span>
-          {` ${lastUpdateInRelativeTime} -`}
+          <span className="font-bold text-white">{latestCommit.commit.author.name}</span>
+          {` ${getRelativeTime(lastUpdatedDate)} -`}
         </span>
         <div className="relative group">
           <Link
-            href={historyUrl}
+            href={`https://github.com/${REPO}/commits/main/${path}`}
             target="_blank"
             title={tooltipContent}
             rel="noopener noreferrer"
