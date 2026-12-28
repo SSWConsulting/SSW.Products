@@ -46,6 +46,19 @@ describe("GitHubMetadata", () => {
     }
   });
 
+  it("still shows the line when only the history call fails", async () => {
+    global.fetch = jest.fn(async (url: string) =>
+      new URL(url).searchParams.get("per_page") === "1"
+        ? { ok: true, status: 200, json: async () => [commit("Jane Doe", "2026-12-01T00:00:00Z")] }
+        : { ok: false, status: 500, json: async () => ({}) },
+    ) as unknown as typeof fetch;
+
+    render(await GitHubMetadata({ path: DOC }));
+
+    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See history" }).getAttribute("title")).toMatch(/^Last updated /);
+  });
+
   it.each([
     ["the file has no commits", { "1": [], "100": [] }, true],
     ["GitHub refuses the request", {}, false],

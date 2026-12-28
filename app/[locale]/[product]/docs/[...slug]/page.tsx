@@ -1,5 +1,6 @@
 import { findMovedDocSlug, getDocPost } from "@utils/fetchDocs";
 import { permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 import client from "@tina/__generated__/client";
 import { withLocalePrefix } from "@utils/i18n";
 import { docSlugFromBreadcrumbs } from "@utils/docPath";
@@ -61,7 +62,10 @@ export default async function DocPost({ params }: DocPostProps) {
       <DocPostClient
         {...documentData}
         lastUpdated={
-          <GitHubMetadata path={documentData.pageData.docs.id} className="text-sm text-gray-300" />
+          // The doc renders without waiting for GitHub; the line streams in.
+          <Suspense fallback={null}>
+            <GitHubMetadata path={documentData.pageData.docs.id} className="text-sm text-gray-300" />
+          </Suspense>
         }
       />
     );

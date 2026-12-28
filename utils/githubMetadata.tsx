@@ -7,6 +7,8 @@ import { getRelativeTime } from "./timeUtils";
 const REPO = "SSWConsulting/SSW.Products";
 // Matches the docs page's revalidate, so the line is as fresh as the page.
 const REVALIDATE_SECONDS = 3600;
+// The page streams without this line, so a slow GitHub only drops the line.
+const TIMEOUT_MS = 3000;
 
 interface GitHubCommit {
   commit: { author: { name: string; date: string } };
@@ -25,6 +27,7 @@ async function fetchCommits(path: string, perPage: number): Promise<GitHubCommit
       }),
     },
     next: { revalidate: REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`GitHub API error: ${response.status}`);
@@ -43,10 +46,11 @@ export default async function GitHubMetadata({ path, className = "" }: GitHubMet
   let latestCommit: GitHubCommit | undefined;
   let firstCommit: GitHubCommit | undefined;
   try {
-    // The oldest of the last 100 commits stands in for the file's creation.
+    // The oldest of the last 100 commits stands in for the file's creation;
+    // without it the line still shows, just with no "Created" date.
     const [latest, history] = await Promise.all([
       fetchCommits(path, 1),
-      fetchCommits(path, 100),
+      fetchCommits(path, 100).catch(() => []),
     ]);
     latestCommit = latest[0];
     firstCommit = history.at(-1);
