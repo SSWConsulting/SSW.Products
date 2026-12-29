@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useContextualLink } from "@utils/contextualLink";
+import { icpFilingFor } from "@utils/hosts";
 import { useEffect, useState } from "react";
 import {
   FaDiscord,
@@ -42,13 +43,7 @@ export default function FooterContent({ results, hasPrivacyPolicy, locale }: Foo
   // on every Chinese page (React #418), so resolve it after hydration instead.
   const [icpFiling, setIcpFiling] = useState<string | null>(null);
   useEffect(() => {
-    const hostname = window.location.hostname;
-
-    if (locale === "zh" || hostname === "yakshaver.cn" || hostname === "www.yakshaver.cn") {
-      setIcpFiling("浙ICP备20009588号-6");
-    } else if (hostname === "yakshaver.com.cn" || hostname === "www.yakshaver.com.cn") {
-      setIcpFiling("浙ICP备20009588号-7");
-    }
+    setIcpFiling(icpFilingFor(window.location.hostname, locale));
   }, [locale]);
 
   if (!results?.footer) {
