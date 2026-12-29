@@ -1,0 +1,35 @@
+---
+seo:
+  title: December 2026 YakShaver Product Updates
+  description: >-
+    Simplified Chinese interface and December maintenance updates in YakShaver.
+  openGraphTitle: December 2026 YakShaver Product Updates
+  openGraphImage: /YakShaver/Blogs/updates-december-2026-social.png
+category: What's New
+title: December 2026 Product Updates
+date: '2026-12-29T00:00:00.000Z'
+bannerImage: /YakShaver/Blogs/updates-december-2026-social.png
+author: The YakShaver Team
+---
+
+Here's a look at December's YakShaver updates, including Simplified Chinese support and maintenance changes, including the releases up to 29 December.
+
+## 📦 YakShaver Updates
+
+### 🌏 Use YakShaver in Simplified Chinese
+
+- **Choose your language:** Settings > General now offers System, English and 简体中文. The setting applies across the menu, tray and windows, and onboarding has a language switch that uses the same setting. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **More translated screens:** The menu, tray, startup dialogs, settings, workflow page and dialogs were translated first. The follow-up adds home, projects, recording, onboarding, sidebar status, sign-in, cloud 360, shaves and video. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Chinese on stable builds:** The stable-build language gate was removed. System remains the default, so stable users on a Chinese system see Chinese after updating. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Clearer translated errors:** Actionable backend errors carry codes for translation in the UI, while logs, telemetry and the CLI retain English text. If an error toast has no message, it now shows the error name instead of appearing blank. AI prompts and AI output remain untranslated by design. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Consistent fonts and layout:** The windows use one font stack, with Chinese punctuation from a Chinese font. The smallest text is 12px, and the setup wizard fits and scrolls in short windows. Some of these changes also slightly affect the English UI. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+
+### 🔐 Security fixes and maintenance
+
+- **Dependency security updates:** December releases include dependency updates addressing reported Dependabot alerts, including a broad update that fixed 179 alerts and a separate Electron update described as clearing 32 alerts. ([#1070](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1070)) ([#1072](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1072))
+- **Build workflow updates:** GitHub Actions workflows moved to `actions/checkout` v7 and `pnpm/setup` v3, and PR-Metrics moved to v1.8.4. ([#1078](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1078))
+- **CodeQL findings:** A release fixed four findings from the first CodeQL scan, including a stricter GitHub hostname check for issue-link labels and read-only contents permissions in three workflows. ([#1077](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1077))
+
+Want to try YakShaver? Visit [yakshaver.ai](https://yakshaver.ai) or [open the demo](https://demo.yakshaver.ai/).
+
+See you for your next shave. 🐂
