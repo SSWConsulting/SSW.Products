@@ -1,33 +1,27 @@
+"use client";
+
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { FaHistory } from "react-icons/fa";
 import { LINK_CLASSES } from "@tina/tinamarkdownStyles/linkClasses";
 import { formatDate } from "./formatDate";
 import { getRelativeTime } from "./timeUtils";
 
 const REPO = "SSWConsulting/SSW.Products";
-// Matches the docs page's revalidate, so the line is as fresh as the page.
-const REVALIDATE_SECONDS = 3600;
-// The page streams without this line, so a slow GitHub only drops the line.
-const TIMEOUT_MS = 3000;
 
 interface GitHubCommit {
   commit: { author: { name: string; date: string } };
 }
 
-// Commits that touched `path`, newest first. Fetched while the docs page
-// renders, so only the paths of real docs ever reach GitHub.
-async function fetchCommits(path: string, perPage: number): Promise<GitHubCommit[]> {
-  const params = new URLSearchParams({ path, per_page: String(perPage) });
+// The reader's browser asks GitHub's public API directly: no token of ours and
+// no endpoint of ours, so nobody can spend our rate limit. GitHub allows each
+// IP 60 calls an hour; past that the line just doesn't show.
+// Newest first, so [0] is the latest commit and the last of up to 100 stands
+// in for when the file was created.
+async function fetchCommits(path: string): Promise<GitHubCommit[]> {
+  const params = new URLSearchParams({ path, per_page: "100" });
   const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${params}`, {
-    headers: {
-      Accept: "application/vnd.github.v3+json",
-      "User-Agent": "SSW.Products-Docs/1.0",
-      ...(process.env.GITHUB_STAR_TOKEN && {
-        Authorization: `Bearer ${process.env.GITHUB_STAR_TOKEN}`,
-      }),
-    },
-    next: { revalidate: REVALIDATE_SECONDS },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: { Accept: "application/vnd.github.v3+json" },
   });
   if (!response.ok) {
     throw new Error(`GitHub API error: ${response.status}`);
@@ -42,31 +36,23 @@ interface GitHubMetadataProps {
 }
 
 /** "Last updated by …" line with a link to the file's history on GitHub. */
-export default async function GitHubMetadata({ path, className = "" }: GitHubMetadataProps) {
-  let latestCommit: GitHubCommit | undefined;
-  let firstCommit: GitHubCommit | undefined;
-  try {
-    // The oldest of the last 100 commits stands in for the file's creation;
-    // without it the line still shows, just with no "Created" date.
-    const [latest, history] = await Promise.all([
-      fetchCommits(path, 1),
-      fetchCommits(path, 100).catch(() => []),
-    ]);
-    latestCommit = latest[0];
-    firstCommit = history.at(-1);
-  } catch (error) {
-    console.error("Error fetching GitHub metadata:", error);
-  }
+export default function GitHubMetadata({ path, className = "" }: GitHubMetadataProps) {
+  const { data: commits = [] } = useQuery({
+    queryKey: ["github-commits", path],
+    queryFn: () => fetchCommits(path),
+    // A failure is usually the hourly limit, which retrying only makes worse.
+    retry: false,
+    staleTime: Infinity,
+  });
 
+  const latestCommit = commits[0];
   if (!latestCommit) {
     return null;
   }
 
   const lastUpdatedDate = latestCommit.commit.author.date;
-  const createdDate = firstCommit?.commit.author.date;
-  const tooltipContent = createdDate
-    ? `Created ${formatDate(createdDate)}\nLast updated ${formatDate(lastUpdatedDate)}`
-    : `Last updated ${formatDate(lastUpdatedDate)}`;
+  const createdDate = commits[commits.length - 1].commit.author.date;
+  const tooltipContent = `Created ${formatDate(createdDate)}\nLast updated ${formatDate(lastUpdatedDate)}`;
 
   return (
     <div className={className}>

@@ -1,70 +1,73 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import GitHubMetadata from "@utils/githubMetadata";
 
 const DOC = "content/docs/YakShaver/install.mdx";
 const commit = (name: string, date: string) => ({ commit: { author: { name, date } } });
 
-function mockGitHub(byPerPage: Record<string, unknown[]>, ok = true) {
-  global.fetch = jest.fn(async (url: string) => ({
+function mockGitHub(body: unknown, ok = true) {
+  global.fetch = jest.fn(async () => ({
     ok,
     status: ok ? 200 : 403,
-    json: async () => byPerPage[new URL(url).searchParams.get("per_page") ?? ""],
+    json: async () => body,
   })) as unknown as typeof fetch;
 }
 
+function renderLine() {
+  const client = new QueryClient();
+  const { container } = render(
+    <QueryClientProvider client={client}>
+      <GitHubMetadata path={DOC} />
+    </QueryClientProvider>,
+  );
+  // Resolves once the GitHub request has succeeded or failed
+  const settled = () =>
+    waitFor(() => expect(client.getQueryState(["github-commits", DOC])?.status).not.toBe("pending"));
+  return { container, settled };
+}
+
 describe("GitHubMetadata", () => {
-  beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
   afterEach(() => jest.restoreAllMocks());
 
-  it("shows the latest author and links to the doc's history", async () => {
-    mockGitHub({
-      "1": [commit("Jane Doe", "2026-12-01T00:00:00Z")],
-      "100": [commit("Jane Doe", "2026-12-01T00:00:00Z"), commit("Sam Roe", "2026-01-01T00:00:00Z")],
-    });
+  it("shows the latest author, when it was created and a link to the history", async () => {
+    mockGitHub([commit("Jane Doe", "2026-12-15T12:00:00Z"), commit("Sam Roe", "2026-01-15T12:00:00Z")]);
 
-    render(await GitHubMetadata({ path: DOC }));
+    renderLine();
 
-    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+    expect(await screen.findByText("Jane Doe")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "See history" });
     expect(link).toHaveAttribute("href", `https://github.com/SSWConsulting/SSW.Products/commits/main/${DOC}`);
-    expect(link.getAttribute("title")).toMatch(/^Created .+\nLast updated .+$/);
+    expect(link.getAttribute("title")).toMatch(/^Created Jan .+\nLast updated Dec .+$/);
   });
 
-  it("asks GitHub about this repo and the given path only", async () => {
-    mockGitHub({ "1": [], "100": [] });
+  it("asks GitHub directly, once, about this repo and path, with no token", async () => {
+    mockGitHub([commit("Jane Doe", "2026-12-15T12:00:00Z")]);
 
-    await GitHubMetadata({ path: DOC });
+    renderLine();
+    await screen.findByText("Jane Doe");
 
-    for (const [url] of (global.fetch as jest.Mock).mock.calls) {
-      const { origin, pathname, searchParams } = new URL(url);
-      expect(`${origin}${pathname}`).toBe("https://api.github.com/repos/SSWConsulting/SSW.Products/commits");
-      expect(searchParams.get("path")).toBe(DOC);
-    }
-  });
-
-  it("still shows the line when only the history call fails", async () => {
-    global.fetch = jest.fn(async (url: string) =>
-      new URL(url).searchParams.get("per_page") === "1"
-        ? { ok: true, status: 200, json: async () => [commit("Jane Doe", "2026-12-01T00:00:00Z")] }
-        : { ok: false, status: 500, json: async () => ({}) },
-    ) as unknown as typeof fetch;
-
-    render(await GitHubMetadata({ path: DOC }));
-
-    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See history" }).getAttribute("title")).toMatch(/^Last updated /);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
+    const { origin, pathname, searchParams } = new URL(url);
+    expect(`${origin}${pathname}`).toBe("https://api.github.com/repos/SSWConsulting/SSW.Products/commits");
+    expect(searchParams.get("path")).toBe(DOC);
+    expect(init.headers).not.toHaveProperty("Authorization");
   });
 
   it.each([
-    ["the file has no commits", { "1": [], "100": [] }, true],
+    ["the file has no commits", [], true],
     ["GitHub refuses the request", {}, false],
-  ])("renders nothing when %s", async (_, responses, ok) => {
-    mockGitHub(responses, ok);
+  ])("renders nothing when %s, without retrying", async (_, body, ok) => {
+    mockGitHub(body, ok);
 
-    expect(await GitHubMetadata({ path: DOC })).toBeNull();
+    const { container, settled } = renderLine();
+
+    await settled();
+    expect(container).toBeEmptyDOMElement();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });

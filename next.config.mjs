@@ -20,6 +20,8 @@ const contentSecurityPolicy = [
     "connect-src 'self' https://*.tinajs.io https://*.tina.io https://plausible.io",
     "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
     "https://*.yakshaver.ai https://*.mkt.dynamics.com",
+    // Docs pages' "Last updated" line
+    "https://api.github.com",
   ].join(" "),
   // 'self' because the Tina editor at /admin shows the site in an iframe
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.jotform.com https://*.tina.io https://*.tinajs.io",

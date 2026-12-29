@@ -4,12 +4,12 @@ import { TableOfContents } from "@comps/TableOfContents";
 import { Docs, DocsTableOfContents } from "@tina/__generated__/types";
 import { DocAndBlogMarkdownStyle } from "@tina/tinamarkdownStyles/DocAndBlogMarkdownStyle";
 import { useParams } from "next/navigation";
-import type { ReactNode } from "react";
 import { docSlugFromBreadcrumbs } from "@utils/docPath";
 import { useTina } from "tinacms/dist/react";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
 import TableOfContentsClient from "./TableOfContentsClient";
 import Collapsible, { CollapsibleProps } from "@comps/Collapsible";
+import GitHubMetadata from "@utils/githubMetadata";
 import OutlineBox from "@comps/OutlineBox";
 import PaginationLinksClient, { PaginationLinksClientProps } from "./PaginationLinksClient";
 import GoogleStructuredDataScript from "@comps/GoogleStructuredDataScript";
@@ -21,8 +21,6 @@ interface DocPostClientProps {
   pageData: { docs: Docs };
   tableOfContentsData: DocsTableOfContents;
   paginationData: PaginationLinksClientProps;
-  /** Server-rendered "Last updated" line; absent on the client fallback. */
-  lastUpdated?: ReactNode;
 }
 
 // The title of the section (navigation group) that contains the current doc
@@ -51,8 +49,7 @@ export default function DocPostClient({
   variables,
   pageData,
   tableOfContentsData,
-  paginationData,
-  lastUpdated,
+  paginationData
 }: DocPostClientProps) {
   const { data } = useTina<{ docs: Docs }>({
     query,
@@ -93,7 +90,7 @@ export default function DocPostClient({
         </div>
         {/* the doc page title - its own h1 so the page has one (was an h2) */}
         <h1 className="text-3xl font-semibold text-ssw-red">{title}</h1>
-        {lastUpdated}
+        <GitHubMetadata path={data.docs.id} className="text-sm text-gray-300" />
       </div>
       <div className="text-base mb-12">
         {body && (

@@ -1,13 +1,11 @@
 import { findMovedDocSlug, getDocPost } from "@utils/fetchDocs";
 import { permanentRedirect } from "next/navigation";
-import { Suspense } from "react";
 import client from "@tina/__generated__/client";
 import { withLocalePrefix } from "@utils/i18n";
 import { docSlugFromBreadcrumbs } from "@utils/docPath";
 import { getAllConnectionEdges } from "@utils/tina";
 import { setPageMetadata } from "@utils/setPageMetaData";
 import DocPostClient from "./DocPostClient";
-import GitHubMetadata from "@utils/githubMetadata";
 import getDocPageData from "@utils/pages/getDocPageData";
 import ClientFallbackPage from "@app/client-fallback-page";
 import NotFoundError from "@/errors/not-found";
@@ -58,18 +56,7 @@ export default async function DocPost({ params }: DocPostProps) {
   const slug = slugSegments.join("/");
   try {
     const documentData = await getDocPageData({ product, slug, locale });
-    return (
-      <DocPostClient
-        {...documentData}
-        lastUpdated={
-          // The doc renders without waiting for GitHub; the line streams in.
-          // The key stops React warning about a server element with no key.
-          <Suspense key="last-updated" fallback={null}>
-            <GitHubMetadata path={documentData.pageData.docs.id} className="text-sm text-gray-300" />
-          </Suspense>
-        }
-      />
-    );
+    return <DocPostClient {...documentData} />;
   } catch (error) {
     if (error instanceof NotFoundError) {
       // The doc may just have been filed into a folder since this URL was
