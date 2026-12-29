@@ -2,7 +2,8 @@
 seo:
   title: December 2026 YakShaver Product Updates
   description: >-
-    Simplified Chinese interface and December maintenance updates in YakShaver.
+    YakShaver opens in less than half the time, switches views up to eight times
+    faster and covers more of the desktop app in Simplified Chinese.
   openGraphTitle: December 2026 YakShaver Product Updates
   openGraphImage: /YakShaver/Blogs/updates-december-2026-social.png
 category: What's New
@@ -12,23 +13,30 @@ bannerImage: /YakShaver/Blogs/updates-december-2026-social.png
 author: The YakShaver Team
 ---
 
-Here's a look at December's YakShaver updates, including Simplified Chinese support and maintenance changes, including the releases up to 29 December.
+December's YakShaver is a lot faster. The app opens in less than half the time, switching views is up to eight times quicker, and long lists no longer slow you down. Here's what changed, up to 29 December.
 
 ## 📦 YakShaver Updates
 
-### 🌏 Use YakShaver in Simplified Chinese
+### ⚡ A much faster YakShaver
 
-- **Choose your language:** Settings > General now offers System, English and 简体中文. The setting applies across the menu, tray and windows, and onboarding has a language switch that uses the same setting. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
-- **More translated screens:** The menu, tray, startup dialogs, settings, workflow page and dialogs were translated first. The follow-up adds home, projects, recording, onboarding, sidebar status, sign-in, cloud 360, shaves and video. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
-- **Chinese on stable builds:** The stable-build language gate was removed. System remains the default, so stable users on a Chinese system see Chinese after updating. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
-- **Clearer translated errors:** Actionable backend errors carry codes for translation in the UI, while logs, telemetry and the CLI retain English text. If an error toast has no message, it now shows the error name instead of appearing blank. AI prompts and AI output remain untranslated by design. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
-- **Consistent fonts and layout:** The windows use one font stack, with Chinese punctuation from a Chinese font. The smallest text is 12px, and the setup wizard fits and scrolls in short windows. Some of these changes also slightly affect the English UI. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Opens in under a second:** Your shaves were on screen 0.9 seconds after launch in our tests, down from 2.1 seconds. ([#1085](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1085))
+- **Switch views without the wait:** Going from table to card view dropped from about 1 second to 0.12 seconds, and card to table is just as quick. Clearing a search went from 0.73 seconds to 0.09. ([#1085](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1085))
+- **Long lists stay light:** YakShaver now loads 30 shaves at a time as you scroll, with thumbnails loading as they're needed, instead of drawing the whole list at once. ([#1085](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1085))
+- **Back to where you were:** Return to Shaves or Projects and your last data is there straight away, while YakShaver refreshes in the background. Projects went from 0.47 seconds to 0.06. ([#1085](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1085))
+- **Quicker to record:** The screen picker now appears in about 1.3 seconds instead of 2 or more, so there's less waiting before you hit record. ([#1085](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1085))
+- **How we measured:** These are our own before and after tests with 300 shaves, partly on a deliberately slowed-down processor. Your numbers will depend on your machine.
 
-### 🔐 Security fixes and maintenance
+### 🌏 More of YakShaver in Simplified Chinese
 
-- **Dependency security updates:** December releases include dependency updates addressing reported Dependabot alerts, including a broad update that fixed 179 alerts and a separate Electron update described as clearing 32 alerts. ([#1070](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1070)) ([#1072](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1072))
-- **Build workflow updates:** GitHub Actions workflows moved to `actions/checkout` v7 and `pnpm/setup` v3, and PR-Metrics moved to v1.8.4. ([#1078](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1078))
-- **CodeQL findings:** A release fixed four findings from the first CodeQL scan, including a stricter GitHub hostname check for issue-link labels and read-only contents permissions in three workflows. ([#1077](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1077))
+- **More screens covered:** The desktop app's Simplified Chinese interface now reaches home, projects, recording, onboarding, shaves and video, along with the menu, tray and settings. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Pick your language anywhere:** Choose System, English or 简体中文 in Settings > General, or use the switch at the top right during onboarding. If your computer is set to Chinese, YakShaver follows it by default. ([#1084](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1084)) ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Easier to read:** Chinese text has cleaner fonts and punctuation, the smallest text is now 12px, and the setup wizard fits and scrolls in short windows. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+- **Clearer errors:** An error that used to show a blank message now shows its name, so you have something to search for or send to support. ([#1086](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1086))
+
+### 🔒 Safer under the hood
+
+- **Security updates:** We patched 179 dependency alerts in one go, then moved to Electron 42 to clear another 32. ([#1070](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1070)) ([#1072](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1072))
+- **Code scanning:** We fixed all four findings from our first CodeQL scan. ([#1077](https://github.com/SSWConsulting/SSW.YakShaver.Desktop/pull/1077))
 
 Want to try YakShaver? Visit [yakshaver.ai](https://yakshaver.ai) or [open the demo](https://demo.yakshaver.ai/).
 
