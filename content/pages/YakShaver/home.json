@@ -47,6 +47,14 @@
       "_template": "hero"
     },
     {
+      "altText": "Yak Shaving | YakShaver",
+      "title": "See YakShaver in action",
+      "externalVideoLink": "https://www.youtube.com/embed/KLaiGRrLRVk",
+      "thumbnail": "https://img.youtube.com/vi/KLaiGRrLRVk/maxresdefault.jpg",
+      "figureCaption": "Video: Yak Shaving, how YakShaver saves a 2 pm demo (3 min)",
+      "_template": "videoDisplay"
+    },
+    {
       "ParentContainerTitle": "How YakShaver works",
       "ParentContainerDescription": "",
       "CardAndImageItem": [
