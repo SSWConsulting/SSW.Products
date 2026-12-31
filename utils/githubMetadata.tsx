@@ -7,117 +7,77 @@ import { LINK_CLASSES } from "@tina/tinamarkdownStyles/linkClasses";
 import { formatDate } from "./formatDate";
 import { getRelativeTime } from "./timeUtils";
 
-export interface GitHubCommit {
-  sha: string;
-  commit: {
-    author: {
-      name: string;
-      email: string;
-      date: string;
-    };
-    committer: {
-      name: string;
-      email: string;
-      date: string;
-    };
-    message: string;
-  };
-  author: {
-    login: string;
-    avatar_url: string;
-  } | null;
-  committer: {
-    login: string;
-    avatar_url: string;
-  } | null;
+const REPO = "SSWConsulting/SSW.Products";
+const LINE_LAYOUT = "flex md:flex-row flex-col md:items-center gap-2";
+
+interface GitHubCommit {
+  commit: { author: { name: string; date: string } };
 }
 
-export interface GitHubMetadataProps {
-  /** GitHub repository owner (e.g., 'tinacms') */
-  owner?: string;
-  /** GitHub repository name (e.g., 'tina.io') */
-  repo?: string;
-  /** Optional path to a specific file in the repository */
-  path?: string;
-  /** Additional CSS classes to apply to the component */
-  className?: string;
-}
-
-export interface GitHubMetadataResponse {
-  latestCommit: GitHubCommit;
-  firstCommit: GitHubCommit | null;
-  historyUrl: string;
-}
-
-async function fetchGitHubMetadata(
-  owner: string,
-  repo: string,
-  path?: string
-): Promise<GitHubMetadataResponse> {
-  const params = new URLSearchParams({
-    owner,
-    repo,
+// The reader's browser asks GitHub's public API directly: no token of ours and
+// no endpoint of ours, so nobody can spend our rate limit. GitHub allows each
+// IP 60 calls an hour; past that the line just doesn't show.
+// Newest first, so [0] is the latest commit and the last of up to 100 stands
+// in for when the file was created.
+async function fetchCommits(path: string): Promise<GitHubCommit[]> {
+  const params = new URLSearchParams({ path, per_page: "100" });
+  const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${params}`, {
+    headers: { Accept: "application/vnd.github.v3+json" },
   });
-
-  if (path) {
-    params.append("path", path);
-  }
-
-  const response = await fetch(`/api/github-metadata?${params.toString()}`);
-
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+    throw new Error(`GitHub API error: ${response.status}`);
   }
-
   return response.json();
 }
 
-export default function GitHubMetadata({
-  owner = "SSWConsulting",
-  repo = "SSW.Products",
-  path,
-  className = "",
-}: GitHubMetadataProps) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["github-metadata", owner, repo, path],
-    queryFn: () => fetchGitHubMetadata(owner, repo, path),
-    enabled: !!owner && !!repo,
+interface GitHubMetadataProps {
+  /** The file's path in the repo, e.g. a Tina doc's id */
+  path: string;
+  className?: string;
+}
+
+/** "Last updated by …" line with a link to the file's history on GitHub. */
+export default function GitHubMetadata({ path, className = "" }: GitHubMetadataProps) {
+  const { data: commits = [], isPending } = useQuery({
+    queryKey: ["github-commits", path],
+    queryFn: () => fetchCommits(path),
+    // A failure is usually the hourly limit, which retrying only makes worse.
+    retry: false,
+    staleTime: Infinity,
   });
 
-  if (isLoading) {
-    return <div className={`${className}`}>Loading last updated info...</div>;
-  }
-
-  if (error || !data) {
+  // Hold the line's height so the doc doesn't jump down when it appears.
+  if (isPending) {
     return (
-      <div className={`${className}`}>Unable to load last updated info</div>
+      <div className={className} aria-hidden="true">
+        <div className={LINE_LAYOUT}>
+          <span>&nbsp;</span>
+          <span>&nbsp;</span>
+        </div>
+      </div>
     );
   }
 
-  const { latestCommit, firstCommit, historyUrl } = data;
-  const lastUpdatedDate = latestCommit.commit.author.date;
-  const lastUpdateInRelativeTime = getRelativeTime(lastUpdatedDate);
-  const lastUpdateInAbsoluteTime = formatDate(lastUpdatedDate);
-  const createdDate = firstCommit?.commit.author.date;
-  const createdTime = createdDate ? formatDate(createdDate) : null;
+  const latestCommit = commits[0];
+  if (!latestCommit) {
+    return null;
+  }
 
-  const tooltipContent = createdTime
-    ? `Created ${createdTime}\nLast updated ${lastUpdateInAbsoluteTime}`
-    : `Last updated ${lastUpdateInAbsoluteTime}`;
+  const lastUpdatedDate = latestCommit.commit.author.date;
+  const createdDate = commits[commits.length - 1].commit.author.date;
+  const tooltipContent = `Created ${formatDate(createdDate)}\nLast updated ${formatDate(lastUpdatedDate)}`;
 
   return (
-    <div className={`${className}`}>
-      <div className="flex md:flex-row flex-col md:items-center gap-2">
+    <div className={className}>
+      <div className={LINE_LAYOUT}>
         <span>
           Last updated by{" "}
-          <span className="font-bold text-white">
-            {latestCommit.commit.author.name}
-          </span>
-          {` ${lastUpdateInRelativeTime} -`}
+          <span className="font-bold text-white">{latestCommit.commit.author.name}</span>
+          {` ${getRelativeTime(lastUpdatedDate)} -`}
         </span>
         <div className="relative group">
           <Link
-            href={historyUrl}
+            href={`https://github.com/${REPO}/commits/main/${path}`}
             target="_blank"
             title={tooltipContent}
             rel="noopener noreferrer"
