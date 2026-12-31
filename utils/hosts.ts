@@ -9,6 +9,15 @@ export const CHINESE_HOSTS: ReadonlySet<string> = new Set([
 
 export const isChineseHost = (host: string): boolean => CHINESE_HOSTS.has(host);
 
+// Each Chinese domain is registered under its own ICP filing number, so the
+// host decides before the locale. Chinese pages elsewhere show yakshaver.cn's.
+export function icpFilingFor(host: string, locale?: string): string | null {
+  if (host === "yakshaver.com.cn" || host === "www.yakshaver.com.cn") {
+    return "浙ICP备20009588号-7";
+  }
+  return isChineseHost(host) || locale === "zh" ? "浙ICP备20009588号-6" : null;
+}
+
 // Local dev and Vercel previews serve every product from one host, so the
 // product comes from the path, ?product= or a cookie instead.
 export function isPreviewHost(host: string): boolean {

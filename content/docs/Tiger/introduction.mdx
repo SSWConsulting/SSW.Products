@@ -26,19 +26,19 @@ You'll need:
 Open a terminal and run:
 
 ```bash
-git clone https://github.com/SSWConsulting/SSW.Tiger.git
-cd SSW.Tiger
+git clone https://github.com/SSWConsulting/SSW.Tiger.Skill.git
+cd SSW.Tiger.Skill
 ```
 
 ## Step 2: Add Your Transcript
 
-We recommend organising your transcripts inside a `Projects` folder within the SSW.Tiger directory. It keeps everything tidy and makes it easy to find the dashboards later.
+We recommend organising your transcripts inside a `projects` folder within the SSW.Tiger.Skill directory. It keeps everything tidy and makes it easy to find the dashboards later.
 
 Suggested structure:
 
 ```
-SSW.Tiger/
-└── Projects/
+SSW.Tiger.Skill/
+└── projects/
     └── test-project/
         └── 2026-04-29/
             └── transcript.vtt
@@ -48,7 +48,7 @@ Create a folder for your project, then a subfolder named after the meeting date,
 
 ## Step 3: Generate the Dashboard
 
-In the `SSW.Tiger` folder, start Claude Code:
+In the `SSW.Tiger.Skill` folder, start Claude Code:
 
 ```bash
 claude
@@ -73,13 +73,13 @@ Claude will:
 The dashboard is saved alongside your transcript:
 
 ```
-Projects/test-project/2026-04-29/dashboard/index.html
+projects/test-project/2026-04-29/dashboard/index.html
 ```
 
 Open it in your browser:
 
-- **Windows**: `start Projects\test-project\2026-04-29\dashboard\index.html`
-- **macOS / Linux**: `open Projects/test-project/2026-04-29/dashboard/index.html`
+- **Windows**: `start projects\test-project\2026-04-29\dashboard\index.html`
+- **macOS / Linux**: `open projects/test-project/2026-04-29/dashboard/index.html`
 
 You're done. That's your dashboard.
 
@@ -87,4 +87,4 @@ You're done. That's your dashboard.
 ## Additional Tips
 
 - Start with a transcript you know well, so you can spot what the dashboard gets right (and what to tweak)
-- The more meetings you process for the same project, the richer the **Trends** tab becomes
+- The **Trends** tab can compare a meeting with earlier ones from the same project, but only if their analysis is in the new meeting's `history` folder. Before you process the new transcript, ask Claude: "Set up the history folder for test-project on 2026-05-13 from the project's earlier meetings." Without it, Trends only shows a baseline from the current meeting. [Read more about Trends](https://github.com/SSWConsulting/SSW.Tiger.Skill#what-you-get)
