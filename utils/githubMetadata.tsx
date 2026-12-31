@@ -8,6 +8,7 @@ import { formatDate } from "./formatDate";
 import { getRelativeTime } from "./timeUtils";
 
 const REPO = "SSWConsulting/SSW.Products";
+const LINE_LAYOUT = "flex md:flex-row flex-col md:items-center gap-2";
 
 interface GitHubCommit {
   commit: { author: { name: string; date: string } };
@@ -37,13 +38,25 @@ interface GitHubMetadataProps {
 
 /** "Last updated by …" line with a link to the file's history on GitHub. */
 export default function GitHubMetadata({ path, className = "" }: GitHubMetadataProps) {
-  const { data: commits = [] } = useQuery({
+  const { data: commits = [], isPending } = useQuery({
     queryKey: ["github-commits", path],
     queryFn: () => fetchCommits(path),
     // A failure is usually the hourly limit, which retrying only makes worse.
     retry: false,
     staleTime: Infinity,
   });
+
+  // Hold the line's height so the doc doesn't jump down when it appears.
+  if (isPending) {
+    return (
+      <div className={className} aria-hidden="true">
+        <div className={LINE_LAYOUT}>
+          <span>&nbsp;</span>
+          <span>&nbsp;</span>
+        </div>
+      </div>
+    );
+  }
 
   const latestCommit = commits[0];
   if (!latestCommit) {
@@ -56,7 +69,7 @@ export default function GitHubMetadata({ path, className = "" }: GitHubMetadataP
 
   return (
     <div className={className}>
-      <div className="flex md:flex-row flex-col md:items-center gap-2">
+      <div className={LINE_LAYOUT}>
         <span>
           Last updated by{" "}
           <span className="font-bold text-white">{latestCommit.commit.author.name}</span>

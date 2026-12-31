@@ -58,6 +58,16 @@ describe("GitHubMetadata", () => {
     expect(init.headers).not.toHaveProperty("Authorization");
   });
 
+  it("holds an empty line while GitHub is answering", async () => {
+    mockGitHub([commit("Jane Doe", "2026-12-15T12:00:00Z")]);
+
+    const { container } = renderLine();
+
+    expect(container).not.toBeEmptyDOMElement();
+    expect(container).toHaveTextContent(/^\s*$/);
+    expect(await screen.findByText("Jane Doe")).toBeInTheDocument();
+  });
+
   it.each([
     ["the file has no commits", [], true],
     ["GitHub refuses the request", {}, false],
