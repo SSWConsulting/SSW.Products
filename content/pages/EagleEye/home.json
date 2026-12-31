@@ -53,9 +53,9 @@
           "textOnLeft": false
         },
         {
-          "Header": "Power BI Integration",
-          "Description": "EagleEye works with Power Bl to transform your email data into clear visual reports so you can both see and understand your data.\n",
-          "media": "/EagleEye/PowerBI-Integration.svg"
+          "Header": "Built-in Reports",
+          "Description": "EagleEye turns your email and GitHub data into clear reports, right in the portal, so you can both see and understand your data.\n",
+          "media": "/EagleEye/Email-Reports.svg"
         },
         {
           "Header": "Customer Portal",
@@ -76,7 +76,7 @@
       "questions": [
         {
           "question": "What kind of reports will I receive?",
-          "answer": "You will receive three key reports: Emails with Mentions, which uses AI to automatically extract people mentioned in the email body and tag them; Emails Sent, displaying all sent emails categorized by different tags; and Emails Received, which shows incoming emails with various tags for easy sorting and management. These reports offer detailed insights into your email communication, helping you track and monitor both outgoing and incoming messages effectively."
+          "answer": "You will receive an Email report with three views: Mentions, which uses AI to automatically extract people mentioned in the email body and tag them; Sent, displaying all sent emails categorized by different tags; and Received, which shows incoming emails with various tags for easy sorting and management. There are also GitHub reports on issues and pull requests. These reports offer detailed insights into how your team communicates and works."
         },
         {
           "question": "How often is my email data scanned?",

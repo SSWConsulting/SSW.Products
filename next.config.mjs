@@ -92,6 +92,22 @@ const nextConfig = {
         destination: "/zh/docs/introduction",
         permanent: true,
       },
+      // EagleEye retired its Power BI report - the portal has its own Email report
+      {
+        source: "/docs/step-4-integrate-power-bi-report",
+        destination: "/docs/email-report",
+        permanent: true,
+      },
+      {
+        source: "/docs/update-power-bi-report",
+        destination: "/docs/email-report",
+        permanent: true,
+      },
+      {
+        source: "/docs/report-description",
+        destination: "/docs/email-report",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {
